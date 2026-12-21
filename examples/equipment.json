@@ -1,0 +1,6 @@
+{
+  "weapon": "axe",
+  "attack": 32,
+  "shield": true,
+  "defense": 15
+}
