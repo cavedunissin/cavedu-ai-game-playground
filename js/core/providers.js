@@ -21,7 +21,8 @@ export const PROVIDER_NAMES = [
   { id: 'estimatePose', label: '姿態估計', defaultMode: 'procedural' },
   { id: 'generateMotion', label: '文字轉動作', defaultMode: 'procedural' },
   { id: 'npcRespond', label: 'NPC 對話', defaultMode: 'procedural' },
-  { id: 'generateMesh', label: '3D 網格生成', defaultMode: 'procedural' }
+  { id: 'generateMesh', label: '3D 網格生成', defaultMode: 'procedural' },
+  { id: 'gnmHeadFit', label: 'GNM 數位人頭模', defaultMode: 'procedural' }
 ];
 
 export function setRemoteProviderConfig({ endpoint = '', apiKey = '', modelId = '' } = {}) {
@@ -195,6 +196,13 @@ export const estimatePose = (image) =>
 
 export const generateMesh = (textOrImage) =>
   remoteOrHonestProcedural('generateMesh', { input: textOrImage }, '未設定遠端 3D 生成 API；Lab 10 提供程序式幾何匯出 GLB');
+
+export const gnmHeadFit = (image, options = {}) =>
+  remoteOrHonestProcedural(
+    'gnmHeadFit',
+    { image, options },
+    '未設定遠端 Google GNM Head Prediction API（Apache 2.0，需 Python/GPU 後端；不在瀏覽器下載模型）'
+  );
 
 /**
  * 5) generateMotion: Constrained text-to-motion keyframes.

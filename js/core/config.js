@@ -143,9 +143,11 @@ export const LABS = [
     modeLabel: '程序式 3D 預覽',
     tech: '頂點／三角面索引、法線向量計算、畫家演算法排序與 GLB 2.0 二進位容器。',
     task: '切換形狀、尺寸與顏色，匯出 `.glb` 可用 Blender / Godot / Three.js 檢視。',
-    principle: 'GLB 由 12-byte header、JSON 描述塊與 BIN 浮點緩衝區組成（POSITION 與 NORMAL accessors）。',
-    limit: '此模型供獨立 3D 預覽與匯出，尚未整合進 2D 平台遊戲 runtime；亦非 Text-to-3D AI。',
-    refs: []
+    principle: 'GLB 由 12-byte header、JSON 描述塊與 BIN 浮點緩衝區組成（POSITION 與 NORMAL accessors）。進階數位人角色可對照 Google GNM（3D 參數化頭模／OpenXR blendshapes）。',
+    limit: '此模型供獨立 3D 預覽與匯出，尚未整合進 2D 平台遊戲 runtime；亦非 Text-to-3D AI。Google GNM 需 Python/GPU 後端，不在瀏覽器直接下載執行。',
+    refs: [
+      { label: 'Google GNM（Apache 2.0 數位人模型）', href: 'https://github.com/google/GNM' }
+    ]
   },
   {
     id: 'mocap',

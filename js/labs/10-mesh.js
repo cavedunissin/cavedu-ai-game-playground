@@ -1,5 +1,6 @@
-import { $, on, dl, slider, bindRange, base, point, setupHiDPI } from '../core/utils.js';
+import { $, esc, on, dl, slider, bindRange, base, point, setupHiDPI } from '../core/utils.js';
 import { geometry, encodeGLB } from '../core/geometry.js';
+import { gnmHeadFit } from '../core/providers.js';
 
 export function renderMesh(ctx) {
   const { state, persist, status, controls, startLoop } = ctx;
@@ -21,7 +22,15 @@ export function renderMesh(ctx) {
     <label>材質顏色 <input type="color" id="mc" value="${state.mesh.color}"></label>
     <button id="spin">自動旋轉 / 暫停</button>
     <button id="export" class="primary">匯出 glTF 2.0 GLB</button>
-    <small>Canvas 軟體 3D 投影與 GLB 匯出。供獨立 3D 預覽，尚未整合進 2D 平台遊戲。</small>
+    <div class="divider"></div>
+    <h3>數位人進階參考：Google GNM</h3>
+    <small>GNM（Generative aNthropometric Model，Apache 2.0）為 3D 參數化頭模生態系，含臉部、眼球、牙齒、舌頭與 OpenXR blendshapes；需 Python/GPU 後端，不在瀏覽器下載模型。</small>
+    <div class="row">
+      <button id="gnmProbe">檢查 GNM 遠端介面</button>
+      <a class="btn-link" href="https://github.com/google/GNM" target="_blank" rel="noopener">google/GNM ↗</a>
+    </div>
+    <div id="gnmProv" class="provenance">模式：<strong>procedural</strong>（預留遠端 <code>gnmHeadFit</code> 介面）</div>
+    <small>上方畫布為 Canvas 軟體 3D 投影與 GLB 匯出，尚未整合進 2D 平台遊戲。</small>
   `);
 
   on('shape', (e) => { state.mesh.type = e.target.value; persist(); }, 'change');
@@ -31,6 +40,15 @@ export function renderMesh(ctx) {
   on('export', () => {
     dl('asset.glb', encodeGLB(geometry(state.mesh.type, state.mesh.size), state.mesh.color), 'model/gltf-binary');
     status('已匯出 asset.glb（glTF 2.0 binary）');
+  });
+
+  on('gnmProbe', async () => {
+    const res = await gnmHeadFit(state.image || null, { format: 'openxr-blendshapes' });
+    const box = $('#gnmProv');
+    if (box) {
+      box.innerHTML = `來源：<strong>${esc(res.mode)}</strong> · ${esc(res.modelId)} · ${res.latencyMs}ms${res.fallbackReason ? '（' + esc(res.fallbackReason) + '）' : ''}`;
+    }
+    status(res.mode === 'remote' ? '已從遠端 Google GNM 服務取得回應' : 'GNM 介面已就緒（目前為零下載本地模式，未連接遠端 API）');
   });
 
   c.onpointerdown = (e) => { auto = false; prev = point(e, c); c.setPointerCapture(e.pointerId); };

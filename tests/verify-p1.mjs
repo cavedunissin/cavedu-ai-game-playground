@@ -12,7 +12,8 @@ import {
   estimatePose,
   generateMotion,
   npcRespond,
-  generateMesh
+  generateMesh,
+  gnmHeadFit
 } from '../js/core/providers.js';
 
 let passed = 0;
@@ -22,9 +23,9 @@ async function test(name, fn) {
   console.log('PASS', name);
 }
 
-await test('All 7 P1 providers exist and default to zero-download procedural mode', () => {
+await test('All 8 P1 providers exist and default to zero-download procedural mode', () => {
   clearRemoteProviderConfig();
-  assert.equal(PROVIDER_NAMES.length, 7);
+  assert.equal(PROVIDER_NAMES.length, 8);
   const sum = getProviderConfigSummary();
   assert.equal(sum.configured, false);
   const statuses = getAllProviderStatuses();
@@ -47,8 +48,8 @@ await test('generateImage returns honest procedural envelope without downloading
   assert.ok(res.data.prompt.includes('星界騎士'));
 });
 
-await test('segment / inpaint / estimatePose / generateMesh return honest zero-download status', async () => {
-  for (const fn of [segment, inpaint, estimatePose, generateMesh]) {
+await test('segment / inpaint / estimatePose / generateMesh / gnmHeadFit return honest zero-download status', async () => {
+  for (const fn of [segment, inpaint, estimatePose, generateMesh, gnmHeadFit]) {
     const res = await fn('dummy', {});
     assert.equal(res.ok, true);
     assert.equal(res.mode, 'procedural');
