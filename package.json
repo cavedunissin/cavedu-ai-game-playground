@@ -1,0 +1,10 @@
+{
+  "name": "cavedu-ai-game-playground",
+  "version": "0.2.0-alpha",
+  "private": true,
+  "type": "module",
+  "description": "CAVEDU Playground 05: AI Game Development Lab (no-build static ES modules)",
+  "scripts": {
+    "test": "node tests/verify-p0.mjs"
+  }
+}

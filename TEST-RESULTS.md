@@ -1,20 +1,26 @@
-# Chromium smoke test
+# CAVEDU AI Game Development Lab — v0.2 P0 Verification Report
 
-- PASS: All 12 labs render and switch without page errors
-- PASS: Character pixel edit and PNG export
-- PASS: Rig joint control and JSON export
-- PASS: Custom keyframe and motion export
-- PASS: Equipment and attack/defense settings
-- PASS: Seeded dual-world maps and JSON export
-- PASS: Physics game moves and jumps
-- PASS: Rule-based NPC memory and simulated quest
-- PASS: Particle emitter and exports
-- PASS: Audio waveform and valid PCM WAV export
-- PASS: 3D mesh and GLB container structure
-- PASS: Manual motion mapping and rig export
-- PASS: Shared project save and reload
-- PASS: Deterministic test map: collect, portal, combat, quest win
-- PASS: Exported standalone game opens and responds to keyboard
-- PASS: 390px mobile layout fits viewport
+測試日期：2026-12-21  
+分支：`feat/v0.2-p0-modular`  
+環境：Windows / Node.js v18.16.0 / Python 3.11.4（本機未安裝 Playwright）
 
-No page errors recorded. Browser used set_content (file navigation blocked by environment policy); real camera, Safari, Unity/Phaser import, CDN models and GitHub Pages deployment not tested.
+## 自動化測試結果（`node tests/verify-p0.mjs`）
+
+- PASS: All 12 labs have complete metadata (`tech`, `task`, `principle`, `limit`)
+- PASS: Defaults conform to v2 schema and pass `migrateAndValidate`
+- PASS: Real v1 fixture `examples/demo-project.json` migrates cleanly to v2
+- PASS: `migrateAndValidate` clamps out-of-range physics and rejects invalid payloads
+- PASS: Unified Asset Registry tracks stable ID, license, and exports manifest
+- PASS: Legacy Asset Studio adapter imports real `legacy/demo-project.json` cleanly
+- PASS: World Builder `floodFill` and reachability validator catch blocked/invalid maps
+- PASS: Keyframe interpolation clamps endpoints and interpolates midpoint accurately
+- PASS: GLB 2.0 encoder outputs valid glTF binary header and accessor counts
+- PASS: Audio PCM WAV encoder outputs valid 44.1 kHz mono RIFF WAVE header
+
+結果：**10 / 10 PASS**
+
+## 未測試項目（誠實標示）
+
+- **Playwright Chromium E2E**：本機 Python 環境尚未安裝 `playwright` 套件，因此未重跑 `smoke-test.py`。
+- **實機測試**：Safari / iOS、Android Chrome、攝影機動態中心追蹤、Web Audio 實機發聲、GitHub Pages 遠端部署均尚未實測。
+- **外部引擎匯入**：Unity / Phaser / Godot / glTF Validator 尚未實測。

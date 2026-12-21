@@ -1,0 +1,233 @@
+import { LABS, MAX_IMPORT_BYTES } from './core/config.js';
+import { $, esc, dl, on, canvasHtml } from './core/utils.js';
+import { defaults, loadInitialState, saveState, migrateAndValidate } from './core/state.js';
+import { isAssetStudioV1, importFromAssetStudio } from './core/adapter.js';
+import { runGame } from './runtime/game.js';
+
+import { renderCharacter } from './labs/01-character.js';
+import { renderRigging } from './labs/02-rigging.js';
+import { renderMotion } from './labs/03-motion.js';
+import { renderEquipment } from './labs/04-equipment.js';
+import { renderWorld } from './labs/05-world.js';
+import { renderPhysics } from './labs/06-physics.js';
+import { renderNpc } from './labs/07-npc.js';
+import { renderVfx } from './labs/08-vfx.js';
+import { renderAudio } from './labs/09-audio.js';
+import { renderMesh } from './labs/10-mesh.js';
+import { renderMocap } from './labs/11-mocap.js';
+import { renderComposer } from './labs/12-composer.js';
+
+const RENDERERS = [
+  renderCharacter,
+  renderRigging,
+  renderMotion,
+  renderEquipment,
+  renderWorld,
+  renderPhysics,
+  renderNpc,
+  renderVfx,
+  renderAudio,
+  renderMesh,
+  renderMocap,
+  renderComposer
+];
+
+const state = loadInitialState();
+let currentLab = 0;
+let rafId = 0;
+let cleanupFn = () => {};
+let activeGame = null;
+
+function persist() {
+  saveState(state);
+}
+
+function status(msg) {
+  const el = $('#status');
+  if (el) el.textContent = msg;
+}
+
+function stopLoopAndCleanup() {
+  cancelAnimationFrame(rafId);
+  rafId = 0;
+  try { cleanupFn(); } catch {}
+  cleanupFn = () => {};
+  activeGame = null;
+}
+
+function startLoop(fn) {
+  const start = performance.now();
+  let prev = start;
+  function tick(now) {
+    fn((now - start) / 1000, Math.min(0.04, (now - prev) / 1000));
+    prev = now;
+    rafId = requestAnimationFrame(tick);
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+function setCleanup(fn) {
+  cleanupFn = fn;
+}
+
+function controls(html) {
+  const el = $('#ctrl');
+  if (el) el.innerHTML = html;
+}
+
+function mountGame(options = {}) {
+  if (activeGame) {
+    activeGame.stop();
+    activeGame = null;
+  }
+  activeGame = runGame($('#cv'), state, status, {
+    ...options,
+    onStateChange: () => persist()
+  });
+  cleanupFn = () => {
+    if (activeGame) {
+      activeGame.stop();
+      activeGame = null;
+    }
+  };
+}
+
+function saveProject() {
+  dl('cavedu-project.json', JSON.stringify(state, null, 2), 'application/json');
+  status('已匯出完整專案 JSON（schema v' + state.v + '）');
+}
+
+function setLab(index) {
+  const n = Math.max(0, Math.min(LABS.length - 1, index));
+  stopLoopAndCleanup();
+  currentLab = n;
+  const meta = LABS[n];
+
+  $('#nav').innerHTML = LABS.map((x, i) => `
+    <button class="${i === n ? 'active' : ''}" data-lab="${i}" aria-current="${i === n ? 'page' : 'false'}">
+      <b>${String(i + 1).padStart(2, '0')}</b>
+      <span>${esc(x.titleZh)}<small>${esc(x.titleEn)}</small></span>
+    </button>
+  `).join('');
+
+  const isExpert = state.mode === 'expert';
+  const refsHtml = meta.refs && meta.refs.length
+    ? `<p>${meta.refs.map((r) => `<a href="${esc(r.href)}" target="_blank" rel="noopener">${esc(r.label)} ↗</a>`).join(' · ')}</p>`
+    : '';
+
+  $('#work').innerHTML = `
+    <div class="workhead">
+      <div>
+        <span class="badge">LAB ${String(n + 1).padStart(2, '0')} / ${isExpert ? 'EXPERT' : 'TEACH'}</span>
+        <h2>${esc(meta.titleEn)} <span style="color:var(--muted);font-size:.65em">${esc(meta.titleZh)}</span></h2>
+        <p>${esc(meta.subtitle)}</p>
+      </div>
+      <span class="chip">${esc(meta.modeLabel)}</span>
+    </div>
+    <div class="workgrid">
+      <div class="panel">
+        <div class="panelhead">INTERACTIVE VIEW <span>LIVE</span></div>
+        <div class="stage" id="stage">${canvasHtml(640, 400, meta.titleZh + '互動畫布')}</div>
+        <div class="status" id="status" role="status" aria-live="polite">操作控制面板開始實驗。</div>
+      </div>
+      <div class="panel">
+        <div class="panelhead">PARAMETERS / 操作</div>
+        <div class="controls" id="ctrl"></div>
+      </div>
+    </div>
+    <div class="learn">
+      <div><b>核心技術</b><p>${esc(meta.tech)}</p></div>
+      <div><b>實驗任務</b><p>${esc(meta.task)}</p></div>
+    </div>
+    <div class="learn ${isExpert ? '' : 'hidden'}">
+      <div><b>技術原理</b><p>${esc(meta.principle)}</p></div>
+      <div><b>已知限制${refsHtml ? ' &amp; 參考' : ''}</b><p>${esc(meta.limit)}</p>${refsHtml}</div>
+    </div>
+  `;
+
+  document.querySelectorAll('[data-lab]').forEach((b) => {
+    b.onclick = () => setLab(+b.dataset.lab);
+  });
+
+  RENDERERS[n]({
+    state,
+    persist,
+    status,
+    controls,
+    setLab,
+    startLoop,
+    setCleanup,
+    mountGame,
+    getGame: () => activeGame,
+    saveProject
+  });
+
+  persist();
+}
+
+function updateModeButton() {
+  const btn = $('#modeToggle');
+  if (btn) btn.textContent = state.mode === 'expert' ? '模式：專家（含原理與限制）' : '模式：教學';
+}
+
+on('modeToggle', () => {
+  state.mode = state.mode === 'expert' ? 'teach' : 'expert';
+  updateModeButton();
+  setLab(currentLab);
+});
+
+on('save', saveProject);
+on('load', () => $('#file').click());
+on('file', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    if (f.size > MAX_IMPORT_BYTES) {
+      throw new Error(`檔案過大（${(f.size / 1e6).toFixed(1)} MB，上限 15 MB）`);
+    }
+    const parsed = JSON.parse(await f.text());
+    if (isAssetStudioV1(parsed)) {
+      const patch = importFromAssetStudio(parsed);
+      Object.assign(state, {
+        name: patch.name,
+        rig: patch.rig,
+        frames: patch.frames,
+        image: patch.image || state.image
+      });
+      setLab(currentLab);
+      status(`已透過 adapter 匯入 Asset Studio 角色「${patch.name}」`);
+    } else {
+      const next = migrateAndValidate(parsed);
+      Object.keys(state).forEach((k) => delete state[k]);
+      Object.assign(state, next);
+      updateModeButton();
+      setLab(currentLab);
+      status(`專案已載入（已正規化為 schema v${state.v}）`);
+    }
+  } catch (err) {
+    status('載入失敗：' + err.message);
+  }
+  e.target.value = '';
+}, 'change');
+
+on('reset', () => {
+  if (confirm('重設所有 Lab 專案資料？')) {
+    const fresh = defaults();
+    Object.keys(state).forEach((k) => delete state[k]);
+    Object.assign(state, fresh);
+    updateModeButton();
+    setLab(currentLab);
+    status('已重設為預設專案。');
+  }
+});
+
+// Expose minimal read-only handle for automated testing & inspection
+window.__CAVEDU_LAB__ = {
+  getState: () => state,
+  setLab,
+  getGame: () => activeGame,
+  getCurrentLab: () => currentLab
+};
+
+updateModeButton();
+setLab(0);

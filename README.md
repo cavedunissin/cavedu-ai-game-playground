@@ -1,46 +1,57 @@
-# CAVEDU AI Game Development Lab — v0.1 alpha
+# CAVEDU AI Game Development Lab — v0.2 P0
 
-CAVEDU Playground 05 的獨立候選專案，面向 AI 遊戲開發與互動教學。**From AI-generated assets to playable games.** 本階段先完成可離線執行的真實程序式原型，而非宣稱已完成生成式模型。
+CAVEDU Playground 05 的獨立候選專案，面向 AI 遊戲開發與互動教學。**From AI-generated assets to playable games.** 本階段維持免安裝、no-build 靜態 ES modules、正體中文與 local-first，所有核心實驗皆為真實程序式／規則式實作，不使用假 AI 回應。
 
-## 執行
+## 本機執行
 
-- 解壓縮整個資料夾，使用桌面瀏覽器開啟 `index.html`；如瀏覽器限制本機檔案，使用任意靜態 HTTP server。
-- 不需安裝 Python、Node、Spine 或付費 API。Python 僅為開發者執行測試用。
-- `asset-studio.html` 保留昨天的 v0.2 進階拆圖/蒙皮/動畫工具，與首頁放在同一層。其專案格式目前獨立，未自動同步。
-- GitHub Pages：建議新建 `cavedu-ai-game-playground` repo，將本資料夾內容放於根目錄，Pages 設定從 main / root 部署。此交接包未建立 repo 或部署。
-- 攝影機需要 HTTPS 或 localhost、使用者同意；進階 Asset Studio 的選用模型可能需要網路。
+因為採用標準 ES modules（`<script type="module">`），請使用任意靜態 HTTP server 開啟：
 
-## 12 個實驗
+```bash
+python -m http.server 8000
+```
 
-| Lab | v0.1 可操作功能 | 匯出 |
-|---|---|---|
-| 01 Character | 16×16 像素編輯、3 模板、匯入立繪、外部生圖 prompt | PNG |
-| 02 Rigging | 5 個控制關節、FK、骨架可視化；連結進階工具 | JSON |
-| 03 Motion | 關鍵影格新增/覆寫/刪除、插值、兩個預設 | JSON |
-| 04 Equipment | 3 武器及空手、護盾、攻防數值 | JSON |
-| 05 World | 種子生成、20×12 雙地圖、5 種 tile、拖曳編輯 | JSON |
-| 06 Physics | 速度、重力、跳躍、AABB 碰撞、投射物 | 共用專案 |
-| 07 NPC | 關鍵字回應、狀態機、模擬任務與記憶 | 共用專案 |
-| 08 VFX | 粒子發射器、顏色、重力、速度 | PNG、JSON |
-| 09 Audio | 四種波形、頻率、衰減、Web Audio 播放 | PCM WAV |
-| 10 3D | 三種程序式 mesh、旋轉、尺寸、材質 | GLB 2.0 |
-| 11 Mocap | 手動目標映射；可選影格差分攝影機追蹤 | JSON |
-| 12 Composer | 即時試玩、雙世界傳送、星晶、敵人、任務 | 獨立 HTML、專案 JSON |
+開啟 `http://localhost:8000/` 即可使用（部署至 GitHub Pages 時不需任何建置步驟）。
 
-## 90 分鐘教案
+## 測試
 
-0–15 分：Lab 01/04 角色與裝備。15–35 分：Lab 02/03 骨架與關鍵影格。35–50 分：Lab 05/06 地圖和物理。50–65 分：Lab 07 NPC 與任務。65–80 分：Lab 08/09 特效和聲音（分組，另外展示 10/11）。80–90 分：Lab 12 試玩並匯出，互相測試。評量：能解釋程序式生成與模型生成的差異、展示至少一個自製資產與可玩遊戲。
+```bash
+npm test
+# 或直接執行：
+node tests/verify-p0.mjs
+```
 
-## 檔案
+## v0.2 P0 架構
 
-- `index.html`：主站，12 Labs，HTML/CSS/JS 無建置依賴。
-- `asset-studio.html`：前一版進階工具，獨立存檔。
-- `legacy/`：原版完整交接資料、測試、示例資產。
-- `examples/`：本版測試所生成的 PNG、JSON、GLB、WAV、獨立遊戲、截圖；demo 專案可載入。
-- `AGY-HANDOFF.md`：下一階段工作分解與驗收條件。
-- `TEST-RESULTS.md`：本次實測紀錄。
-- `smoke-test.py`：Playwright 測試；`pip install playwright`，使用系統 Chromium 或 `playwright install chromium`，再 `python smoke-test.py`。測試會重新生成 examples 內的範例。
+```
+index.html                  # 主站入口（no-build ES module）
+asset-studio.html           # 保留原版 v0.2 進階拆圖／蒙皮工具
+css/style.css               # 深色工程風樣式（390px 行動版、ARIA、焦點外框）
+js/
+├── app.js                  # 路由、教學／專家模式切換、專案匯入匯出
+├── core/
+│   ├── config.js           # 12 Lab 完整 metadata（技術、任務、原理、限制）
+│   ├── state.js            # schema v2、v1→v2 自動遷移、嚴格驗證與 clamp
+│   ├── assets.js           # 統一 Asset Registry（stable ID、IndexedDB、manifest）
+│   ├── adapter.js          # Asset Studio v1 ↔ Lab v2 雙向轉換 adapter
+│   ├── world-check.js      # 油漆桶填滿、起點阻塞與跳躍可達性 BFS 驗證
+│   ├── geometry.js         # 像素模板、地圖生成、FK、插值、武器、GLB 2.0
+│   ├── audio-synth.js      # Web Audio 波形合成與 44.1kHz PCM WAV 編碼
+│   └── utils.js            # DOM、Retina HiDPI canvas、下載與繪圖工具
+├── runtime/
+│   ├── game.js             # 固定 1/60s 步長 runtime（整合動作、裝備、VFX、音效、NPC）
+│   └── export-html.js      # 獨立零相依可玩 HTML 匯出
+└── labs/01..12.js          # 12 個獨立實驗模組
+tests/verify-p0.mjs         # P0 核心自動化驗證測試
+```
 
-## 已知限制
+## P0 完成重點
 
-非生成式 AI 工具；未串接 SAM、LLM、Text-to-3D 或人體姿態模型。Rigging 教學模型為幾何機甲，非對匯入圖片自動切割；原 Asset Studio 另有進階幾何拆圖。Composer 目前使用共用像素/立繪、裝備、地圖、重力速度及任務文字；自訂骨架動作、音效、VFX、3D 和 NPC 模擬記憶尚未成為 runtime 資產。雙世界是原創簡化平台冒險，不是《魔法門》重製。可編輯地圖不保證可通關，缺少關卡可達性檢查。攝影機實機、Safari、Unity/Phaser 匯入未驗證；GLB 僅測試容器格式與 accessor 數量，未用 glTF validator。未部署。
+- **ES Modules 模組化**：從單檔 `index.html` 拆分為 `core/`、`runtime/`、`labs/`，維持零建置靜態部署。
+- **Schema v2 與遷移驗證**：相容 `examples/demo-project.json`（v1 自動升級為 v2），匯入加入大小上限、安全 data URL 檢查與數值 clamp。
+- **統一資產庫（Asset Registry）**：匯入立繪自動配發 stable ID、授權欄位並寫入 IndexedDB；Lab 12 可匯出 `asset-manifest.json`。
+- **Asset Studio 橋接 Adapter**：Lab 02 與頂部「載入專案」皆可透過 `adapter.js` 匯入 `cavedu-asset-studio-v1`（不混寫兩種 schema）；Lab 03 可匯出橋接動作 clip。
+- **Composer 真正整合**：Lab 03 關鍵影格動作、Lab 04 武器護盾視覺、Lab 08 VFX 粒子、Lab 09 Web Audio 合成音效、Lab 07 共用 NPC 任務狀態已全部進入 `runtime/game.js`（固定步長 `1/60s`、投射物撞牆、可切換 Hitbox 除錯圖層）。
+- **World Builder 升級**：新增油漆桶填滿、Undo / Redo、起點標記與跳躍可達性 BFS 即時檢查。
+- **UI 與教學模式**：新增「教學／專家模式」切換（展開技術原理與限制）、Retina HiDPI 畫布、ARIA 與鍵盤焦點外框。
+
+詳見 [TEST-RESULTS.md](./TEST-RESULTS.md) 與 [AGY-HANDOFF.md](./AGY-HANDOFF.md)。
