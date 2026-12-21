@@ -1,6 +1,6 @@
-# CAVEDU AI Game Development Lab — v0.2 P0
+# CAVEDU AI Game Development Lab — v0.3 P1
 
-CAVEDU Playground 05 的獨立候選專案，面向 AI 遊戲開發與互動教學。**From AI-generated assets to playable games.** 本階段維持免安裝、no-build 靜態 ES modules、正體中文與 local-first，所有核心實驗皆為真實程序式／規則式實作，不使用假 AI 回應。
+CAVEDU Playground 05 的獨立候選專案，面向 AI 遊戲開發與互動教學。**From AI-generated assets to playable games.** 本階段維持免安裝、no-build 靜態 ES modules、正體中文與 local-first；**不會在瀏覽器下載大型模型**，預設為零下載本地程序式／規則式模式，並提供選用的遠端 AI API Provider 介面（金鑰僅存記憶體）。
 
 ## 本機執行
 

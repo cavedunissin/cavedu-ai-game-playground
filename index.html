@@ -11,9 +11,10 @@
     <div>
       <div class="brand">CAVEDU / PLAYGROUND 05</div>
       <h1>AI Game Development Lab</h1>
-      <small>AI 遊戲開發實驗室 · v0.2 P0</small>
+      <small>AI 遊戲開發實驗室 · v0.3 P1</small>
     </div>
     <div class="row">
+      <button id="aiSettingsBtn" type="button">AI 服務：本地離線</button>
       <button id="modeToggle" type="button">模式：教學</button>
       <button id="save" type="button">儲存專案 JSON</button>
       <button id="load" type="button">載入專案</button>
@@ -46,8 +47,33 @@
   </main>
 
   <footer class="foot">
-    CAVEDU AI Game Development Lab · v0.2 P0 · 教學原型 · 不使用假 AI 回應；規則式、程序式與模型式功能明確區分。
+    CAVEDU AI Game Development Lab · v0.3 P1 · 教學原型 · 預設零下載本地模式，可選填外部 API；不使用假 AI 回應。
   </footer>
+
+  <dialog id="aiDialog" class="ai-dialog" aria-labelledby="aiDialogTitle">
+    <form method="dialog" class="ai-form">
+      <h3 id="aiDialogTitle">AI 服務 Provider 設定（選用）</h3>
+      <p class="muted" style="font-size:12px">
+        本實驗室<strong>不會在瀏覽器下載大型模型</strong>。預設全部使用零下載的本地程序式／規則式模式；若要啟用真實 AI（LLM / SAM / 生圖 / Text-to-Motion），可選填您自己的遠端 API Endpoint。金鑰僅保留在本次記憶體中，不會寫入 repo 或 localStorage。
+      </p>
+      <label>遠端 API Endpoint（留空 = 純本地離線）
+        <input id="aiEndpoint" type="url" placeholder="https://your-proxy.example.com/api">
+      </label>
+      <label>Bearer Token / API Key（選填，僅存記憶體）
+        <input id="aiKey" type="password" autocomplete="off" placeholder="sk-...">
+      </label>
+      <label>模型名稱 Model ID（選填）
+        <input id="aiModel" type="text" placeholder="例如 gemini-2.5-flash">
+      </label>
+      <div id="aiProviderList" class="provider-list"></div>
+      <div id="aiDialogMsg" class="muted" style="font-size:12px"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button id="aiClear" type="button">切回純本地離線</button>
+        <button id="aiSave" type="button" class="primary">套用設定</button>
+        <button value="cancel">關閉</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="./js/app.js"></script>
 </body>

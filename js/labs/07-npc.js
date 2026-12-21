@@ -1,6 +1,7 @@
-import { $, on, base, setupHiDPI } from '../core/utils.js';
+import { $, esc, on, base, setupHiDPI } from '../core/utils.js';
 import { pose } from '../core/geometry.js';
 import { defaults } from '../core/state.js';
+import { npcRespond } from '../core/providers.js';
 
 export function renderNpc(ctx) {
   const { state, persist, controls, setLab } = ctx;
@@ -21,7 +22,8 @@ export function renderNpc(ctx) {
       <button id="send" class="primary">送出</button>
       <button id="resetnpc">清空 NPC 記憶</button>
     </div>
-    <small>此代理使用關鍵字與 state.npc 契約（與遊戲 runtime 共用）。非 LLM；模擬探索不會冒充實際通關。</small>
+    <div id="npcProv" class="provenance">來源：<strong>procedural</strong>（rule-fsm-v1；遊戲狀態為唯一 truth source）</div>
+    <small>此代理使用 state.npc 契約（與遊戲 runtime 共用）。未設定遠端 API 時為規則式代理，非 LLM；遠端模型亦無法繞過通關條件。</small>
   `);
 
   function say(who, msg) {
@@ -73,15 +75,26 @@ export function renderNpc(ctx) {
     persist();
     draw();
   });
-  on('send', () => {
+  on('send', async () => {
     const m = $('#msg').value.trim();
     if (!m) return;
     say('你', m);
-    if (/任務|quest/i.test(m)) ask();
-    else if (/完成|回報/.test(m)) report();
-    else if (/世界|world/i.test(m)) say('守衛', '光與闇兩個世界由傳送門相連。');
-    else say('守衛', '我能回答任務、世界與進度。');
     $('#msg').value = '';
+    const res = await npcRespond(m, { npc: state.npc, quest: state.quest });
+    if (res.data?.intent === 'ask_quest') {
+      state.npc.asked = true;
+      persist();
+      draw();
+    } else if (res.data?.intent === 'report_ok' && res.data.allowComplete) {
+      state.npc.done = true;
+      persist();
+      draw();
+    }
+    say('守衛', res.data?.reply || '暫時無法回應。');
+    const box = $('#npcProv');
+    if (box) {
+      box.innerHTML = `來源：<strong>${esc(res.mode)}</strong> · ${esc(res.modelId)} · ${res.latencyMs}ms${res.fallbackReason ? '（' + esc(res.fallbackReason) + '）' : ''}`;
+    }
   });
   on('resetnpc', () => {
     state.npc = defaults().npc;

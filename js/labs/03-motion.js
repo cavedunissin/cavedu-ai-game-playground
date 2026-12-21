@@ -1,8 +1,9 @@
-import { $, on, dl, slider, bindRange, base, setupHiDPI } from '../core/utils.js';
+import { $, esc, on, dl, slider, bindRange, base, setupHiDPI } from '../core/utils.js';
 import { jointNames } from '../core/config.js';
 import { pose, interpol } from '../core/geometry.js';
 import { defaults } from '../core/state.js';
 import { exportMotionToAssetStudioClip } from '../core/adapter.js';
+import { generateMotion } from '../core/providers.js';
 
 export function renderMotion(ctx) {
   const { state, persist, status, controls, startLoop } = ctx;
@@ -29,6 +30,12 @@ export function renderMotion(ctx) {
       <button id="export">匯出動作 JSON</button>
       <button id="exportBridge">匯出 Studio 橋接檔</button>
     </div>
+    <div class="divider"></div>
+    <label>文字轉動作（受約束關鍵影格）
+      <input id="motionPrompt" type="text" placeholder="例如：攻擊 / 跳躍 / 衝刺 / 揮手">
+    </label>
+    <button id="genMotion">產生動作影格</button>
+    <div id="motionProv" class="provenance">模式：<strong>procedural</strong>（規則模板；可選接遠端 API）</div>
     <a class="btn-link" href="asset-studio.html" target="_blank" rel="noopener">進階動畫編輯器 ↗</a>
     <small>此動作關鍵影格會即時驅動 Lab 12 遊戲角色的移動姿勢與揮動。</small>
   `);
@@ -99,6 +106,22 @@ export function renderMotion(ctx) {
   on('exportBridge', () => {
     dl('motion-studio-bridge.json', JSON.stringify(exportMotionToAssetStudioClip(state), null, 2), 'application/json');
     status('已匯出 motion-studio-bridge.json（radian 轉換格式）');
+  });
+
+  on('genMotion', async () => {
+    const prompt = $('#motionPrompt').value.trim() || '行走';
+    const res = await generateMotion(prompt, state.rig);
+    if (res.data?.frames?.length) {
+      state.frames = res.data.frames;
+      list();
+      playing = true;
+      persist();
+      status(`已由「${prompt}」產生 ${res.data.frames.length} 個受約束關鍵影格`);
+    }
+    const box = $('#motionProv');
+    if (box) {
+      box.innerHTML = `來源：<strong>${esc(res.mode)}</strong> · ${esc(res.modelId)} · ${res.latencyMs}ms${res.fallbackReason ? '（' + esc(res.fallbackReason) + '）' : ''}`;
+    }
   });
 
   list();

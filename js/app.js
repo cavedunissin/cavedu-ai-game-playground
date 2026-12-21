@@ -2,6 +2,12 @@ import { LABS, MAX_IMPORT_BYTES } from './core/config.js';
 import { $, esc, dl, on, canvasHtml } from './core/utils.js';
 import { defaults, loadInitialState, saveState, migrateAndValidate } from './core/state.js';
 import { isAssetStudioV1, importFromAssetStudio } from './core/adapter.js';
+import {
+  setRemoteProviderConfig,
+  clearRemoteProviderConfig,
+  getProviderConfigSummary,
+  getAllProviderStatuses
+} from './core/providers.js';
 import { runGame } from './runtime/game.js';
 
 import { renderCharacter } from './labs/01-character.js';
@@ -170,6 +176,56 @@ function updateModeButton() {
   if (btn) btn.textContent = state.mode === 'expert' ? '模式：專家（含原理與限制）' : '模式：教學';
 }
 
+function updateAiButton() {
+  const btn = $('#aiSettingsBtn');
+  if (!btn) return;
+  const sum = getProviderConfigSummary();
+  btn.textContent = sum.configured ? `AI 服務：遠端（${sum.modelId}）` : 'AI 服務：本地離線';
+  btn.classList.toggle('active', sum.configured);
+}
+
+function renderProviderList() {
+  const box = $('#aiProviderList');
+  if (!box) return;
+  box.innerHTML = getAllProviderStatuses().map((p) =>
+    `<div class="provider-item"><b>${esc(p.label)}</b><span>${esc(p.activeMode)}</span></div>`
+  ).join('');
+}
+
+on('aiSettingsBtn', () => {
+  const dlg = $('#aiDialog');
+  renderProviderList();
+  $('#aiDialogMsg').textContent = '';
+  if (dlg && dlg.showModal) dlg.showModal();
+});
+
+on('aiSave', () => {
+  try {
+    setRemoteProviderConfig({
+      endpoint: $('#aiEndpoint').value,
+      apiKey: $('#aiKey').value,
+      modelId: $('#aiModel').value
+    });
+    updateAiButton();
+    renderProviderList();
+    $('#aiDialogMsg').textContent = getProviderConfigSummary().configured
+      ? '已設定遠端 API Endpoint（金鑰僅存記憶體，失敗時自動降級本地模式）。'
+      : '已切回零下載本地離線模式。';
+  } catch (err) {
+    $('#aiDialogMsg').textContent = '設定錯誤：' + err.message;
+  }
+});
+
+on('aiClear', () => {
+  clearRemoteProviderConfig();
+  $('#aiEndpoint').value = '';
+  $('#aiKey').value = '';
+  $('#aiModel').value = '';
+  updateAiButton();
+  renderProviderList();
+  $('#aiDialogMsg').textContent = '已清除遠端設定，目前為零下載本地離線模式。';
+});
+
 on('modeToggle', () => {
   state.mode = state.mode === 'expert' ? 'teach' : 'expert';
   updateModeButton();
@@ -229,5 +285,6 @@ window.__CAVEDU_LAB__ = {
   getCurrentLab: () => currentLab
 };
 
+updateAiButton();
 updateModeButton();
 setLab(0);

@@ -1,10 +1,12 @@
 import { esc, on, dl } from '../core/utils.js';
 import { exportManifest } from '../core/assets.js';
+import { getProviderConfigSummary } from '../core/providers.js';
 import { exportStandaloneGame } from '../runtime/export-html.js';
 import { gameKeysHtml, bindGameKeys } from './06-physics.js';
 
 export function renderComposer(ctx) {
   const { state, persist, status, controls, mountGame, getGame, saveProject } = ctx;
+  const prov = getProviderConfigSummary();
 
   controls(`
     <h3>雙世界冒險 · 遊戲組裝</h3>
@@ -28,6 +30,7 @@ export function renderComposer(ctx) {
       <span class="chip ok">✓ VFX 粒子</span>
       <span class="chip ok">✓ Web Audio</span>
       <span class="chip ok">✓ NPC 契約</span>
+      <span class="chip">${prov.configured ? 'AI: 遠端 API' : 'AI: 零下載本地'}</span>
       <span class="chip">3D GLB 未入 2D</span>
     </div>
   `);

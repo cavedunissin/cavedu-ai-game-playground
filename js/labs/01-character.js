@@ -1,6 +1,7 @@
 import { $, esc, on, dl, png, base, pixelDraw, imageFor, drawChar, point, setupHiDPI } from '../core/utils.js';
 import { pixelTemplate } from '../core/geometry.js';
 import { registerAsset, putAssetBlob } from '../core/assets.js';
+import { generateImage } from '../core/providers.js';
 
 export function renderCharacter(ctx) {
   const { state, persist, status, controls } = ctx;
@@ -29,10 +30,12 @@ export function renderCharacter(ctx) {
     <button id="export" class="primary">匯出角色 PNG</button>
     <div class="divider"></div>
     <a class="btn-link" href="asset-studio.html" target="_blank" rel="noopener">送往 Asset Studio v0.2 拆圖 ↗</a>
-    <label>生圖提示詞（複製至外部 AI）
+    <label>生圖提示詞（複製至外部 AI 或呼叫遠端 Provider）
       <textarea id="prompt" rows="3">全身正面 2D 遊戲角色，${esc(state.name)}，四肢分開，透明背景，無文字，清晰輪廓，適合骨架綁定。</textarea>
     </label>
-    <small id="assetCount">資產庫：${(state.assetsMeta || []).length} 筆登錄。此處為手繪與程序式模板，不直接呼叫生圖模型。</small>
+    <button id="aiGenChar">優化提示詞 / 呼叫 Provider</button>
+    <div id="charProv" class="provenance">模式：<strong>procedural</strong>（零下載本地提示詞模板）</div>
+    <small id="assetCount">資產庫：${(state.assetsMeta || []).length} 筆登錄。未設定遠端 API 時不會在瀏覽器下載生圖模型。</small>
   `);
 
   function draw() {
@@ -140,6 +143,22 @@ export function renderCharacter(ctx) {
     drawChar(t.getContext('2d'), state, 0, 0, 256, img);
     png(t, 'character.png');
     status('已匯出 character.png（256×256）');
+  });
+
+  on('aiGenChar', async () => {
+    const box = $('#charProv');
+    const res = await generateImage($('#prompt').value);
+    if (res.data?.prompt) $('#prompt').value = res.data.prompt;
+    if (res.data?.image) {
+      state.image = res.data.image;
+      img = imageFor(state.image);
+      img.onload = draw;
+      persist();
+    }
+    if (box) {
+      box.innerHTML = `來源：<strong>${esc(res.mode)}</strong> · ${esc(res.modelId)} · ${res.latencyMs}ms${res.fallbackReason ? '（' + esc(res.fallbackReason) + '）' : ''}`;
+    }
+    status(res.data?.image ? '已由遠端 Provider 生成並套用角色立繪。' : '已優化角色提示詞（目前為零下載本地模式）。');
   });
 
   img.onload = draw;
