@@ -5,6 +5,6 @@
   "type": "module",
   "description": "CAVEDU Playground 05: AI Game Development Lab (no-build static ES modules)",
   "scripts": {
-    "test": "node tests/verify-p0.mjs && node tests/verify-p1.mjs"
+    "test": "node tests/verify-p0.mjs && node tests/verify-p1.mjs && node tests/verify-konami.mjs"
   }
 }
