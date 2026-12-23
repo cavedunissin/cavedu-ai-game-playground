@@ -398,8 +398,10 @@ export function initKonami() {
 
   window.addEventListener('keydown', onKeydown);
 
+  // ?egg=1 直達：直接開啟 8-bit（不影響密技/探索解鎖）
+  if (new URLSearchParams(location.search).get('egg') === '1') { store.set(LS_UNLOCKED, '1'); set8bit(true); }
   // 跨頁延續：上次離開時是 8-bit，這次進來維持（切回鈕會顯示）
-  if (store.get(LS_8BIT) === '1') set8bit(true, { announce: false });
+  else if (store.get(LS_8BIT) === '1') set8bit(true, { announce: false });
 
   // 供自動化檢查
   window.__CAVEDU_KONAMI__ = {
