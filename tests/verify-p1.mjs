@@ -15,6 +15,13 @@ import {
   generateMesh,
   gnmHeadFit
 } from '../js/core/providers.js';
+import {
+  BLENDSHAPE_FORMAT,
+  createProceduralHeadPack,
+  validateBlendshapePack,
+  evaluateBlendshapes
+} from '../js/core/blendshapes.js';
+import { encodeGLB } from '../js/core/geometry.js';
 
 let passed = 0;
 async function test(name, fn) {
@@ -92,6 +99,31 @@ await test('npcRespond enforces game state as truth source against prompt inject
   });
   assert.equal(allowed.data.allowComplete, true);
   assert.equal(allowed.data.intent, 'report_ok');
+});
+
+await test('Blendshape head pack validates, blends morph targets, clamps weights, and exports GLB', () => {
+  const pack = createProceduralHeadPack();
+  assert.equal(pack.format, BLENDSHAPE_FORMAT);
+  assert.equal(pack.source, 'procedural-demo');
+  const valid = validateBlendshapePack(pack);
+  assert.equal(valid.vertices.length, pack.vertices.length);
+
+  const neutral = evaluateBlendshapes(valid, { jawOpen: 0 }, 1);
+  const open = evaluateBlendshapes(valid, { jawOpen: 1 }, 1);
+  const clamped = evaluateBlendshapes(valid, { jawOpen: 5 }, 1);
+  // Jaw vertex must move when jawOpen > 0, and weight > 1 must clamp to 1
+  assert.notDeepEqual(open.v, neutral.v);
+  assert.deepEqual(clamped.v, open.v);
+
+  // Must produce valid GLB 2.0 binary
+  const glbBuf = encodeGLB(open, '#74e6bd');
+  const dv = new DataView(glbBuf);
+  assert.equal(dv.getUint32(0, true), 0x46546c67);
+  assert.equal(dv.getUint32(4, true), 2);
+
+  // Reject malformed packs
+  assert.throws(() => validateBlendshapePack({ format: 'wrong' }));
+  assert.throws(() => validateBlendshapePack({ ...pack, faces: [[0, 1, 9999]] }));
 });
 
 console.log(`\nALL ${passed} P1 PROVIDER TESTS PASSED.`);
