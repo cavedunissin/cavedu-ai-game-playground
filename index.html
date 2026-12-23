@@ -7,11 +7,20 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+  <nav class="site-nav" aria-label="CAVEDU 系列網站">
+    <a href="https://cavedunissin.github.io/cavedu-steam-playground/">STEAM</a>
+    <a href="https://cavedunissin.github.io/cavedu-physical-ai-playground/">Physical AI</a>
+    <a href="https://cavedunissin.github.io/cavedu-ai-literacy-playground/">AI 素養</a>
+    <a href="https://cavedunissin.github.io/cavedu-maker-playground/">Maker</a>
+    <a href="https://cavedunissin.github.io/cavedu-ai-game-playground/" class="current" aria-current="page">AI Game</a>
+    <a href="https://cavedunissin.github.io/cavedu-music-playground/">Music</a>
+  </nav>
+
   <header>
     <div>
       <div class="brand">CAVEDU / PLAYGROUND 05</div>
       <h1>AI Game Development Lab</h1>
-      <small>AI 遊戲開發實驗室 · v0.3 P1</small>
+      <small>AI 遊戲開發實驗室 · 12 個互動實驗</small>
     </div>
     <div class="row">
       <button id="aiSettingsBtn" type="button">AI 服務：本地離線</button>
@@ -25,13 +34,20 @@
 
   <section class="hero">
     <div>
-      <span class="badge">12 INTERACTIVE LABS · LOCAL FIRST · NO BUILD</span>
+      <span class="badge">12 個互動實驗 · 瀏覽器打開就能玩</span>
       <h2>從一張角色圖，<br>到一個可玩的世界。</h2>
-      <p>建立角色、骨架、動畫與世界，探索遊戲物理、智慧 NPC、特效、音效與 3D 資產。所有核心實驗皆可離線執行；程序式、規則式與未來 AI 模型明確區分。</p>
+      <p>先畫好或匯入你的角色圖，幫它綁上骨架、做出動作，再拼出場景世界，加上 NPC、特效與音效，最後組裝成真的能玩的遊戲。照順序一步步做，也可以先挑有興趣的實驗玩。</p>
+      <ol class="hero-steps">
+        <li><b>1</b> 角色圖</li>
+        <li><b>2</b> 骨架與動作</li>
+        <li><b>3</b> 拼出世界</li>
+        <li><b>4</b> 組裝成可玩的遊戲</li>
+      </ol>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <span>🧩</span><span>⚔️</span><span>🎮</span><span>🦴</span><span>🌍</span><span>✨</span>
-    </div>
+    <figure class="hero-shot">
+      <img src="./examples/composer-preview.png" alt="實驗 12「遊戲組裝」的實際畫面：角色站在平台世界中，右側可調整遊戲與 NPC 設定" width="1440" height="1000">
+      <figcaption>實驗 12「遊戲組裝」實際畫面</figcaption>
+    </figure>
   </section>
 
   <main class="shell">
@@ -39,15 +55,16 @@
       <h3>EXPERIMENTS / 選擇實驗</h3>
       <nav class="nav" id="nav"></nav>
       <div class="note">
-        跨 Lab 共用角色、動作、裝備、地圖、VFX、音效與 NPC 契約。<br>
-        進階骨架工具：<a href="./asset-studio.html" target="_blank" rel="noopener">Asset Studio v0.2</a>（支援 adapter 橋接匯入）。
+        角色、動作、裝備、地圖、特效、音效與 NPC 會在各實驗之間共用，做好的東西不用重做。<br>
+        想深入做骨架？進階工具：<a href="./asset-studio.html" target="_blank" rel="noopener">Asset Studio</a>（另開視窗）。
       </div>
     </aside>
     <article class="workspace" id="work"></article>
   </main>
 
   <footer class="foot">
-    CAVEDU AI Game Development Lab · v0.3 P1 · 教學原型 · 預設零下載本地模式，可選填外部 API；不使用假 AI 回應。
+    <p>CAVEDU AI Game Development Lab · 教學原型</p>
+    <p class="tech-note">技術說明：v0.3 P1 · LOCAL FIRST · NO BUILD。所有核心實驗皆可離線執行，預設零下載本地模式，可選填外部 API；程序式、規則式與未來 AI 模型明確區分，不使用假 AI 回應。跨 Lab 共用角色、動作、裝備、地圖、VFX、音效與 NPC 契約；Asset Studio v0.2 支援 adapter 橋接匯入。</p>
   </footer>
 
   <dialog id="aiDialog" class="ai-dialog" aria-labelledby="aiDialogTitle">
