@@ -14,10 +14,10 @@ export const tileNames = ['空白', '地形', '星晶', '傳送門', '陷阱'];
 export const tileColors = ['#142437', '#42665f', '#f9cf72', '#9e8aff', '#ce687a'];
 
 export const weapons = {
-  sword: { name: '星光劍', power: 20, range: 260, life: 0.18, color: '#b9e8ff' },
-  staff: { name: '能量杖', power: 12, range: 380, life: 0.65, color: '#7fe9ff' },
-  axe: { name: '重斧', power: 32, range: 210, life: 0.22, color: '#f6d58e' },
-  none: { name: '空手', power: 5, range: 220, life: 0.14, color: '#dce4ef' }
+  sword: { name: '星光劍', power: 20, speed: 260, life: 0.18, color: '#b9e8ff' },
+  staff: { name: '能量杖', power: 12, speed: 380, life: 0.65, color: '#7fe9ff' },
+  axe: { name: '重斧', power: 32, speed: 210, life: 0.22, color: '#f6d58e' },
+  none: { name: '空手', power: 5, speed: 220, life: 0.14, color: '#dce4ef' }
 };
 
 export const LABS = [
@@ -67,12 +67,12 @@ export const LABS = [
     id: 'equipment',
     titleZh: '裝備生成',
     titleEn: 'Equipment Studio',
-    subtitle: '裝備掛點、攻防數值與遊戲視覺連動',
+    subtitle: '試射場：攻擊力、彈速與射程，選好的裝備直接帶進遊戲',
     modeLabel: '規則式數值',
     tech: '武器／護盾資料表、掛點座標轉換與屬性連動。',
-    task: '切換武器與護盾，觀察 ATK / DEF 數值與遊戲內角色手部裝備及投射物射程差異。',
-    principle: '將裝備外觀與戰鬥參數（攻擊力、彈速、存續時間）解耦在同一個 weapons 表內，確保預覽與 runtime 一致。',
-    limit: '裝備為 Canvas 向量繪製；尚未支援自訂貼圖上傳。',
+    task: '在試射場選武器、拉開靶的距離並試射：射程 = 彈速 × 存續時間，打倒 HP 50 的靶要幾發、哪把打得到遠靶，一試就知道。',
+    principle: '投射物射程 = 彈速（px/s）× 存續時間（s）：星光劍 260×0.18≈47px、能量杖 380×0.65=247px。裝備外觀與戰鬥參數放在同一張 weapons 表，試射場與 Lab 12 runtime 共用，看到的數字就是遊戲裡的數字。',
+    limit: '試射場是示意場景（靶不會反擊）；ATK／彈速／存續／靶 HP 50 與 runtime 相同。護盾沒有 DEF 數值，實際效果是陷阱傷害 40→20/秒、守衛 32→15/秒。裝備為 Canvas 向量繪製，尚未支援自訂貼圖上傳。',
     refs: []
   },
   {
