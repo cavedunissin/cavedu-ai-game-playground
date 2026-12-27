@@ -65,8 +65,8 @@ export function migrateAndValidate(raw) {
     throw new Error('專案資料無法序列化');
   }
 
-  if (!Array.isArray(raw.pixels) || raw.pixels.length !== 256 || !raw.pixels.every(isHexColor)) {
-    throw new Error('pixels 欄位必須是 256 個十六進位色碼或空字串');
+  if (!Array.isArray(raw.pixels) || (raw.pixels.length !== 256 && raw.pixels.length !== 1024) || !raw.pixels.every(isHexColor)) {
+    throw new Error('pixels 欄位必須是 256（16×16）或 1024（32×32）個十六進位色碼或空字串');
   }
   if (!isSafeImageUrl(raw.image ?? '')) {
     throw new Error('image 欄位必須是空字串或合法的 PNG/JPEG/WebP data URL');

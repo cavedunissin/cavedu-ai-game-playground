@@ -165,7 +165,8 @@ export function mountFunEgg(labId) {
         if (st) {
           savedPixels = st.pixels.slice();
           savedImage = st.image || '';
-          st.pixels = pixelTemplate(1);
+          const side = st.pixels.length === 1024 ? 32 : 16;
+          st.pixels = pixelTemplate(1, '#f7c948', side);
           st.image = '';
           window.dispatchEvent(new CustomEvent('cavedu:character-changed'));
         }
@@ -196,7 +197,8 @@ export function mountFunEgg(labId) {
         });
       } else if (clothStage === 2) {
         if (st) {
-          st.pixels = pixelTemplate(2);
+          const side = st.pixels.length === 1024 ? 32 : 16;
+          st.pixels = pixelTemplate(2, '#dc2626', side);
           st.image = '';
           window.dispatchEvent(new CustomEvent('cavedu:character-changed'));
         }

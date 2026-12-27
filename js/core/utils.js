@@ -94,12 +94,13 @@ export function base(g, w = 640, h = 400) {
 }
 
 export function pixelDraw(g, p, x, y, size) {
-  const k = size / 16;
+  const side = p && p.length === 1024 ? 32 : 16;
+  const k = size / side;
   g.imageSmoothingEnabled = false;
   p.forEach((c, i) => {
     if (c) {
       g.fillStyle = c;
-      g.fillRect(x + (i % 16) * k, y + Math.floor(i / 16) * k, k + 0.05, k + 0.05);
+      g.fillRect(x + (i % side) * k, y + Math.floor(i / side) * k, k + 0.08, k + 0.08);
     }
   });
 }

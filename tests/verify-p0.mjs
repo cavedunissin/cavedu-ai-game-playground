@@ -36,7 +36,7 @@ test('Defaults conform to v2 schema and pass migrateAndValidate', () => {
   assert.equal(v.v, 2);
   assert.equal(v.maps.length, 2);
   assert.equal(v.maps[0].length, 240);
-  assert.equal(v.pixels.length, 256);
+  assert.equal(v.pixels.length, 1024);
 });
 
 test('Real v1 fixture examples/demo-project.json migrates cleanly to v2', () => {

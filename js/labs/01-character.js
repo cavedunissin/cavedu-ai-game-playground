@@ -1,5 +1,5 @@
 import { $, esc, on, dl, png, base, pixelDraw, imageFor, drawChar, point, setupHiDPI } from '../core/utils.js';
-import { pixelTemplate } from '../core/geometry.js';
+import { pixelTemplate, resizePixels } from '../core/geometry.js';
 import { registerAsset, putAssetBlob } from '../core/assets.js';
 import { generateImage } from '../core/providers.js';
 
@@ -17,6 +17,10 @@ export function renderCharacter(ctx) {
       <button id="robot">星界機甲</button>
       <button id="knight">黃金聖衣</button>
       <button id="space">鋼鐵戰甲</button>
+    </div>
+    <div class="row">
+      <button id="res32" class="${state.pixels.length === 1024 ? 'active' : ''}">32×32 高精細</button>
+      <button id="res16" class="${state.pixels.length === 256 ? 'active' : ''}">16×16 復古</button>
     </div>
     <label>畫筆顏色 <input type="color" id="ink" value="${ink}"></label>
     <div class="row">
@@ -38,36 +42,46 @@ export function renderCharacter(ctx) {
     <small id="assetCount">資產庫：${(state.assetsMeta || []).length} 筆登錄。未設定遠端 API 時不會在瀏覽器下載生圖模型。</small>
   `);
 
+  const getSide = () => (state.pixels.length === 1024 ? 32 : 16);
+
   function draw() {
+    const side = getSide();
+    const cell = 320 / side;
     base(g);
     g.fillStyle = '#192c3d';
     g.fillRect(32, 32, 320, 320);
     pixelDraw(g, state.pixels, 32, 32, 320);
-    g.strokeStyle = '#34495c';
-    g.lineWidth = 0.7;
-    for (let i = 0; i <= 16; i++) {
+    g.strokeStyle = side === 32 ? '#34495c55' : '#34495c';
+    g.lineWidth = side === 32 ? 0.45 : 0.7;
+    for (let i = 0; i <= side; i++) {
       g.beginPath();
-      g.moveTo(32 + i * 20, 32);
-      g.lineTo(32 + i * 20, 352);
+      g.moveTo(32 + i * cell, 32);
+      g.lineTo(32 + i * cell, 352);
       g.stroke();
       g.beginPath();
-      g.moveTo(32, 32 + i * 20);
-      g.lineTo(352, 32 + i * 20);
+      g.moveTo(32, 32 + i * cell);
+      g.lineTo(352, 32 + i * cell);
       g.stroke();
     }
     drawChar(g, state, 400, 107, 200, img);
     g.fillStyle = '#a3b2c6';
     g.font = '15px system-ui';
-    g.fillText('16 × 16 編輯', 32, 378);
+    g.fillText(`${side} × ${side} 編輯`, 32, 378);
     g.fillText(state.image ? '匯入立繪預覽' : '遊戲角色預覽', 400, 335);
+    const b32 = $('#res32');
+    const b16 = $('#res16');
+    if (b32) b32.classList.toggle('active', side === 32);
+    if (b16) b16.classList.toggle('active', side === 16);
   }
 
   function paint(e) {
+    const side = getSide();
+    const cell = 320 / side;
     const [x, y] = point(e, c);
-    const i = Math.floor((x - 32) / 20);
-    const j = Math.floor((y - 32) / 20);
-    if (i >= 0 && i < 16 && j >= 0 && j < 16) {
-      state.pixels[j * 16 + i] = erase ? '' : ink;
+    const i = Math.floor((x - 32) / cell);
+    const j = Math.floor((y - 32) / cell);
+    if (i >= 0 && i < side && j >= 0 && j < side) {
+      state.pixels[j * side + i] = erase ? '' : ink;
       state.image = '';
       state.activeAssetId = null;
       persist();
@@ -81,13 +95,29 @@ export function renderCharacter(ctx) {
 
   ['robot', 'knight', 'space'].forEach((k, idx) => {
     on(k, () => {
-      state.pixels = pixelTemplate(idx, ink);
+      const side = getSide();
+      state.pixels = pixelTemplate(idx, ink, side);
       state.image = '';
       state.activeAssetId = null;
       persist();
       draw();
-      status(`已套用「${k}」模板`);
+      status(`已套用「${k}」${side}×${side} 模板`);
     });
+  });
+
+  on('res32', () => {
+    if (getSide() === 32) return;
+    state.pixels = resizePixels(state.pixels, 32);
+    persist();
+    draw();
+    status('已升級至 32×32（1,024 格）高精細畫布');
+  });
+  on('res16', () => {
+    if (getSide() === 16) return;
+    state.pixels = resizePixels(state.pixels, 16);
+    persist();
+    draw();
+    status('已切換至 16×16（256 格）復古畫布');
   });
 
   on('ink', (e) => { ink = e.target.value; }, 'input');

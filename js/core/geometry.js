@@ -1,129 +1,320 @@
 import { W, H, TILE_SIZE, MAP_OFFSET_Y, tileColors, weapons } from './config.js';
 import { clamp } from './utils.js';
 
-function gridToPixels(rows, palette) {
-  const p = Array(256).fill('');
-  for (let y = 0; y < 16; y++) {
-    const row = rows[y] || '';
-    for (let x = 0; x < 16; x++) {
-      const ch = row[x];
-      if (ch && ch !== '.' && palette[ch]) p[y * 16 + x] = palette[ch];
+export function resizePixels(pixels, targetSide = 32) {
+  const srcSide = pixels && pixels.length === 1024 ? 32 : 16;
+  if (srcSide === targetSide) return pixels.slice();
+  const out = Array(targetSide * targetSide).fill('');
+  for (let y = 0; y < targetSide; y++) {
+    const sy = Math.min(srcSide - 1, Math.floor((y * srcSide) / targetSide));
+    for (let x = 0; x < targetSide; x++) {
+      const sx = Math.min(srcSide - 1, Math.floor((x * srcSide) / targetSide));
+      out[y * targetSide + x] = pixels[sy * srcSide + sx] || '';
     }
   }
+  return out;
+}
+
+/**
+ * Clean 32x32 pixel-art canvas helper with automatic crisp 1px dark outline pass.
+ */
+function makePixelCanvas32() {
+  const p = Array(1024).fill('');
+  const set = (x, y, c) => {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix >= 0 && ix < 32 && iy >= 0 && iy < 32) p[iy * 32 + ix] = c;
+  };
+  const rect = (x, y, w, h, c) => {
+    for (let j = y; j < y + h; j++) {
+      for (let i = x; i < x + w; i++) set(i, j, c);
+    }
+  };
+  const sym = (x, y, w, h, c) => {
+    rect(x, y, w, h, c);
+    rect(32 - x - w, y, w, h, c);
+  };
+  const outline = (outlineColor) => {
+    const copy = p.slice();
+    for (let y = 0; y < 32; y++) {
+      for (let x = 0; x < 32; x++) {
+        if (copy[y * 32 + x]) continue;
+        const hit =
+          (x > 0 && copy[y * 32 + x - 1]) ||
+          (x < 31 && copy[y * 32 + x + 1]) ||
+          (y > 0 && copy[(y - 1) * 32 + x]) ||
+          (y < 31 && copy[(y + 1) * 32 + x]);
+        if (hit) p[y * 32 + x] = outlineColor;
+      }
+    }
+  };
+  return { p, set, rect, sym, outline };
+}
+
+function hero32GoldCloth() {
+  const { p, set, rect, sym, outline } = makePixelCanvas32();
+  const S = '#8c5310'; // deep gold shadow
+  const G = '#d9961d'; // rich mid gold
+  const B = '#f7c948'; // bright radiant gold
+  const H = '#fff5b8'; // specular glint
+  const R = '#991b1b'; // crimson cape shadow
+  const C = '#dc2626'; // crimson cape mid
+  const CR = '#f87171'; // cape edge glint
+  const F = '#f4cca8'; // face skin
+  const FS = '#d9a47c'; // face shade
+  const E = '#5ff5ff'; // cosmos eye glow
+  const W = '#ffffff'; // sparkle
+  const HAIR = '#271a38'; // deep indigo saint hair
+
+  // Flowing crimson cape behind shoulders and torso
+  rect(4, 13, 24, 12, R);
+  sym(3, 15, 2, 10, R);
+  sym(5, 13, 3, 11, C);
+  sym(6, 14, 1, 9, CR);
+  rect(7, 22, 18, 4, R);
+
+  // Legs / Golden greaves (sabatons)
+  sym(10, 22, 4, 8, G);
+  sym(10, 22, 2, 7, B);
+  sym(13, 22, 1, 7, S);
+  sym(10, 25, 4, 1, H); // knee crest
+  sym(9, 28, 5, 2, B);  // armored foot
+  sym(9, 28, 2, 1, H);
+  sym(9, 30, 5, 1, S);
+
+  // Tassets / armored waist skirt
+  rect(9, 19, 14, 3, G);
+  rect(10, 19, 12, 2, B);
+  rect(14, 19, 4, 3, H);
+  rect(15, 20, 2, 1, E); // waist gem
+  sym(9, 20, 2, 3, S);
+  sym(10, 20, 1, 2, B);
+
+  // Arms / Golden gauntlets
+  sym(4, 15, 4, 6, G);
+  sym(4, 15, 2, 5, B);
+  sym(4, 19, 4, 2, B); // gauntlet cuff
+  sym(5, 19, 1, 1, H);
+  sym(4, 21, 3, 2, F); // hands
+
+  // Sculpted torso cuirass
+  rect(9, 12, 14, 7, G);
+  rect(10, 12, 12, 6, B);
+  rect(12, 13, 8, 5, G);
+  rect(13, 13, 6, 4, B);
+  // Specular collarbone trim
+  rect(10, 12, 12, 1, H);
+  // Radiant diamond cosmos core
+  rect(15, 14, 2, 3, E);
+  rect(14, 15, 4, 1, E);
+  set(15, 15, W);
+  // Lower abs gold bevel
+  rect(13, 17, 6, 2, S);
+  rect(14, 17, 4, 1, B);
+
+  // Soaring winged golden shoulder pauldrons
+  sym(5, 11, 5, 4, B);
+  sym(5, 11, 4, 1, H);
+  sym(3, 9, 4, 3, B);
+  sym(2, 8, 3, 2, H);
+  sym(4, 13, 4, 2, S);
+  sym(6, 12, 3, 1, G);
+
+  // Hair & warm sculpted face
+  rect(10, 4, 12, 7, HAIR);
+  rect(11, 6, 10, 6, F);
+  rect(11, 10, 10, 2, FS);
+  // Side hair locks peeking under tiara
+  sym(10, 7, 1, 5, HAIR);
+  sym(11, 10, 1, 2, HAIR);
+  // Fierce glowing cosmos eyes
+  sym(12, 8, 3, 2, '#181028');
+  sym(13, 8, 2, 2, E);
+  sym(13, 8, 1, 1, W);
+  // Determined mouth line
+  rect(14, 11, 4, 1, '#a96b4e');
+
+  // Iconic winged Gold Cloth tiara / crown
+  rect(10, 4, 12, 2, B);
+  rect(11, 4, 10, 1, H);
+  // Center jewel crest
+  rect(15, 1, 2, 5, B);
+  rect(15, 1, 2, 2, H);
+  set(15, 5, E);
+  set(16, 5, E);
+  // Twin soaring crown wings
+  sym(8, 3, 3, 2, B);
+  sym(6, 2, 3, 2, H);
+  sym(5, 1, 2, 2, W);
+  sym(7, 4, 2, 1, G);
+
+  outline('#3b2108');
+  return p;
+}
+
+function hero32IronSuit() {
+  const { p, set, rect, sym, outline } = makePixelCanvas32();
+  const D = '#7f1d1d'; // crimson shadow
+  const R = '#dc2626'; // crimson primary
+  const L = '#ff5f56'; // crimson highlight
+  const GS = '#b47412'; // gold shadow
+  const G = '#eab308'; // gold mid
+  const H = '#fef08a'; // gold glint
+  const A = '#0284c7'; // arc outer ring
+  const C = '#7dd3fc'; // arc inner glow
+  const W = '#ffffff'; // reactor core
+
+  // Legs (gold thighs + crimson shin armor + repulsor boots)
+  sym(10, 22, 4, 4, G);
+  sym(10, 22, 2, 3, H);
+  sym(13, 22, 1, 4, GS);
+  sym(10, 26, 4, 3, R);
+  sym(10, 26, 2, 2, L);
+  sym(9, 29, 5, 2, R);
+  sym(9, 29, 2, 1, L);
+  sym(10, 30, 3, 1, C); // boot thruster glow
+
+  // Waist / hip plates
+  rect(9, 19, 14, 3, D);
+  rect(10, 19, 12, 2, R);
+  sym(9, 19, 3, 2, G);
+  rect(14, 20, 4, 2, G);
+  rect(15, 20, 2, 1, H);
+
+  // Arms (gold bicep + crimson forearm + glowing repulsor palm)
+  sym(4, 14, 4, 4, G);
+  sym(4, 14, 2, 3, H);
+  sym(4, 18, 4, 3, R);
+  sym(4, 18, 2, 2, L);
+  sym(4, 21, 4, 2, D);
+  sym(5, 21, 2, 1, C); // repulsor glow
+  set(5, 21, W);
+
+  // Sculpted crimson & gold torso armor
+  rect(9, 12, 14, 7, D);
+  rect(10, 12, 12, 6, R);
+  rect(10, 12, 4, 5, L);
+  rect(12, 12, 8, 1, H); // gold collar trim
+  sym(9, 13, 2, 4, G);   // gold ribs
+
+  // Iconic circular Arc Reactor (crisp 6x6 glow)
+  rect(13, 13, 6, 5, A);
+  rect(14, 13, 4, 5, C);
+  rect(13, 14, 6, 3, C);
+  rect(14, 14, 4, 3, W);
+
+  // Rounded crimson/gold shoulder pauldrons
+  sym(5, 11, 5, 4, R);
+  sym(5, 11, 4, 1, L);
+  sym(6, 12, 3, 2, G);
+  sym(6, 12, 2, 1, H);
+
+  // Iconic rounded crimson helmet with gold faceplate
+  rect(10, 3, 12, 9, D);
+  rect(11, 2, 10, 9, R);
+  rect(11, 2, 5, 3, L); // glossy top highlight
+  rect(13, 2, 6, 1, H); // gold crown seam
+
+  // Sculpted gold faceplate mask
+  rect(11, 5, 10, 6, G);
+  rect(12, 5, 8, 2, H);
+  rect(13, 10, 6, 2, GS); // chin plate
+  rect(14, 9, 4, 1, D);   // mouth slit
+
+  // Glowing fierce cyan eyes
+  sym(12, 7, 3, 1, A);
+  sym(12, 7, 2, 1, C);
+  set(13, 7, W);
+  set(18, 7, W);
+
+  outline('#260a0e');
+  return p;
+}
+
+function hero32StarMech(col = '#64d8d1') {
+  const { p, set, rect, sym, outline } = makePixelCanvas32();
+  const main = /^#[0-9a-f]{6}$/i.test(col) ? col : '#64d8d1';
+  const D = '#1c3147'; // deep slate shadow
+  const M = '#31506b'; // metallic slate
+  const T = main;      // primary teal armor
+  const H = '#ccfff8'; // specular glint
+  const V = '#081421'; // visor recess
+  const E = '#5ff5ff'; // cyan glow
+  const A = '#ffc478'; // amber trim
+  const W = '#ffffff';
+
+  // Thruster legs & jet boots
+  sym(10, 22, 4, 6, M);
+  sym(10, 22, 2, 5, T);
+  sym(13, 22, 1, 5, D);
+  sym(10, 25, 4, 1, A); // knee joint accent
+  sym(9, 28, 5, 2, T);
+  sym(9, 28, 2, 1, H);
+  sym(10, 30, 3, 1, E); // jet sole glow
+
+  // Waist belt & hip armor
+  rect(9, 19, 14, 3, D);
+  rect(10, 19, 12, 2, A);
+  rect(14, 19, 4, 2, H);
+  set(15, 20, E);
+  set(16, 20, E);
+
+  // Arms & energy gauntlets
+  sym(4, 15, 4, 5, M);
+  sym(4, 15, 2, 4, T);
+  sym(4, 20, 4, 2, T);
+  sym(5, 20, 2, 1, H);
+  sym(5, 22, 2, 1, E);
+
+  // Beveled chest armor + diamond energy core
+  rect(9, 12, 14, 7, D);
+  rect(10, 12, 12, 6, T);
+  rect(11, 13, 10, 4, M);
+  rect(10, 12, 12, 1, H);
+  rect(15, 13, 2, 4, E);
+  rect(14, 14, 4, 2, E);
+  set(15, 14, W);
+  rect(12, 17, 8, 2, D);
+
+  // Angular mech shoulder pauldrons
+  sym(5, 11, 5, 4, T);
+  sym(5, 11, 4, 1, H);
+  sym(6, 13, 3, 2, D);
+  sym(4, 12, 1, 2, A);
+
+  // Antenna crest
+  rect(15, 0, 2, 4, T);
+  set(15, 0, W);
+  set(16, 0, E);
+  sym(12, 2, 3, 2, A);
+
+  // Angular visor helmet
+  rect(10, 4, 12, 8, D);
+  rect(11, 3, 10, 8, T);
+  rect(11, 3, 6, 2, H);
+  // Wide glowing visor with specular sweep
+  rect(11, 6, 10, 4, V);
+  rect(12, 7, 8, 2, E);
+  rect(13, 7, 3, 1, W);
+  rect(17, 7, 2, 1, W);
+  rect(12, 6, 5, 1, '#a8f8ff');
+
+  outline('#0d1926');
   return p;
 }
 
 /**
- * 3 iconic, multi-tone 16x16 pixel protagonists (no flat rectangle soup):
- *  0 = 星界機甲 (Star Mech — teal/slate visor armor + glowing core + antenna)
- *  1 = 黃金聖衣 (Gold Cloth — radiant 4-tone gold + winged tiara + crimson cape)
- *  2 = 鋼鐵戰甲 (Mark Suit — crimson/gold faceplate + cyan Arc Reactor + repulsors)
+ * 3 iconic pixel protagonists (default 32x32 high-detail, with 16x16 compat):
+ *  0 = 星界機甲 (Star Mech)
+ *  1 = 黃金聖衣 (Gold Cloth)
+ *  2 = 鋼鐵戰甲 (Mark Suit)
  */
-export function pixelTemplate(kind = 0, col = '#64d8d1') {
-  const main = /^#[0-9a-f]{6}$/i.test(col) ? col : '#64d8d1';
-
-  if (kind === 1) {
-    // 黃金聖衣 (Saint Gold Cloth): winged golden tiara, crimson cape, radiant armor
-    const pal = {
-      K: '#3b2108', // dark bronze outline
-      S: '#8c5310', // deep gold shadow
-      G: '#d9961d', // mid gold
-      B: '#f7c948', // bright gold
-      H: '#fff5b8', // specular glint
-      R: '#b91c1c', // crimson cape shadow
-      C: '#ef4444', // crimson cape highlight
-      F: '#f6d2b8', // warm skin
-      E: '#5ff5ff', // cosmos eyes
-      W: '#ffffff', // pure sparkle
-      D: '#1d1428'  // inner shadow
-    };
-    const rows = [
-      '..H...H..H...H..',
-      '..BH.BHBBHB.HB..',
-      '...KBBBBBBBBK...',
-      '...KBHBBBBHBK...',
-      '...KGSFFFFSGK...',
-      '...KDEWFFWEDK...',
-      '.RKSSGGGGGGSSKR.',
-      'RCHBBGWHHGGBBHCR',
-      'RCKBGGWWWWGGBKCR',
-      'RKGBBSBBBBSSBGKR',
-      '.R.KGSHHHHSGK.R.',
-      '.R..KSGKKGSK..R.',
-      '....KBK..KBK....',
-      '....KGS..SGK....',
-      '...KBBK..KBBK...',
-      '...KKKK..KKKK...'
-    ];
-    return gridToPixels(rows, pal);
-  }
-
-  if (kind === 2) {
-    // 鋼鐵戰甲 (Mark-style Crimson & Gold with glowing Arc Reactor)
-    const pal = {
-      K: '#2a0d12', // dark edge
-      D: '#7f1d1d', // crimson shadow
-      R: '#dc2626', // crimson primary
-      L: '#ff5f56', // crimson highlight
-      S: '#b47412', // gold shadow
-      G: '#eab308', // gold mid
-      H: '#fef08a', // gold glint
-      A: '#0ea5e9', // arc reactor outer glow
-      C: '#7dd3fc', // arc reactor cyan
-      W: '#ffffff'  // pure reactor / eye core
-    };
-    const rows = [
-      '.....KKRRKK.....',
-      '....KLRRGRLK....',
-      '...KLRGGGGRLK...',
-      '...KRGGHHGGRK...',
-      '...KRGWWWWGRK...',
-      '...KRSGGGGSRK...',
-      '..KLLRDDDDDRLK..',
-      '.KGRDRAAAAADRGK.',
-      '.KRKDRACWCADRKK.',
-      '.KDSDRAAAAADSDK.',
-      '.KCK.KSRGRSK.CK.',
-      '.....KRDKDRK....',
-      '.....KGS.SGK....',
-      '....KRGK.KGRK...',
-      '....KLDK.KDLK...',
-      '....KKKK.KKKK...'
-    ];
-    return gridToPixels(rows, pal);
-  }
-
-  // Default kind 0: 星界機甲 (Star Mech — sleek visor, antenna, energy core, jet boots)
-  const pal = {
-    K: '#121e2e', // crisp dark outline
-    D: '#243a52', // slate shadow
-    M: '#3b5b78', // metallic mid-slate
-    T: main,      // user-selectable primary armor color
-    H: '#c4fff7', // armor specular highlight
-    V: '#0a1929', // visor recess
-    E: '#5ff5ff', // glowing visor / core
-    G: '#ffc478', // amber accent trim
-    W: '#ffffff'  // glint
-  };
-  const rows = [
-    '.......KW.......',
-    '......KTTK......',
-    '....KKHTTHKK....',
-    '...KDTTTTTTDK...',
-    '...KDTVVVVTDK...',
-    '...KTVEWWEVTK...',
-    '..KDMDTTTTDMDK..',
-    '.KHTTMTGGTMTTK..',
-    '.KDTTDTWETDTTHK.',
-    '.KMTKDTTTTDKMTK.',
-    '..KK.KGGGGK.KK..',
-    '.....KDTTDK.....',
-    '....KDMKKMDK....',
-    '....KDT..TDK....',
-    '...KHTK..KTHK...',
-    '...KKKK..KKKK...'
-  ];
-  return gridToPixels(rows, pal);
+export function pixelTemplate(kind = 0, col = '#64d8d1', side = 32) {
+  let hi;
+  if (kind === 1) hi = hero32GoldCloth();
+  else if (kind === 2) hi = hero32IronSuit();
+  else hi = hero32StarMech(col);
+  return side === 16 ? resizePixels(hi, 16) : hi;
 }
 
 export function mapGen(seed, side = 0) {

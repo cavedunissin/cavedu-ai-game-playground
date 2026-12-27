@@ -478,11 +478,12 @@ export function runGame(c, project, notify = () => {}, options = {}) {
     if (project.image && img.complete && img.naturalWidth) {
       g.drawImage(img, -22, -26, 44, 44);
     } else {
-      const k = 2.65;
+      const pSide = project.pixels && project.pixels.length === 1024 ? 32 : 16;
+      const k = 42.4 / pSide;
       project.pixels.forEach((v, i) => {
         if (v) {
           g.fillStyle = v;
-          g.fillRect(-21.2 + (i % 16) * k, -26 + Math.floor(i / 16) * k, k + 0.15, k + 0.15);
+          g.fillRect(-21.2 + (i % pSide) * k, -26 + Math.floor(i / pSide) * k, k + 0.12, k + 0.12);
         }
       });
     }
