@@ -10,6 +10,7 @@ import {
 } from './core/providers.js';
 import { runGame } from './runtime/game.js';
 import { trackLabVisit } from './konami.js'; // 大彩蛋 B：Konami 密技（import 即初始化）
+import { mountFunEgg } from './fun-eggs-game.js'; // 每 lab 惡趣味小彩蛋
 
 import { renderCharacter } from './labs/01-character.js';
 import { renderRigging } from './labs/02-rigging.js';
@@ -169,6 +170,7 @@ function setLab(index) {
     saveProject
   });
 
+  mountFunEgg(meta.id);
   persist();
   trackLabVisit(meta.id); // 探索滿 10 個不同 lab 後提示密技存在
 }
