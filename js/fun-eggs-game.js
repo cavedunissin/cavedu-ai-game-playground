@@ -1,3 +1,5 @@
+import { pixelTemplate } from './core/geometry.js';
+
 /* CAVEDU AI Game per-lab mischievous easter eggs (daily batches).
    AI Game is a single-page app: app.js calls mountFunEgg(meta.id) on every
    setLab(), and the button mounts in its own row under .workhead so mobile
@@ -55,8 +57,10 @@ function ensureChrome() {
     '@keyframes game-fun-pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}35%{opacity:1}100%{transform:translate(-50%,-58%) scale(1.5) rotate(10deg);opacity:0}}' +
     '.game-fun-cloth-piece{position:fixed;z-index:9999;pointer-events:none;font-size:34px;filter:drop-shadow(0 0 10px gold);transition:all .85s cubic-bezier(.2,.9,.25,1.2)}' +
     '.game-fun-cosmos{position:fixed;inset:0;z-index:9996;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(250,204,21,.38),rgba(30,27,75,.35) 55%,transparent 78%);animation:game-fun-flash 1.6s ease-out forwards}' +
-    '.game-fun-hud{position:fixed;inset:12px;z-index:9996;pointer-events:none;border:2px solid rgba(56,189,248,.75);border-radius:18px;box-shadow:inset 0 0 60px rgba(56,189,248,.25);color:#0284c7;font:700 13px monospace;padding:14px}' +
-    '.game-fun-reactor{position:fixed;left:50%;top:44%;z-index:9999;pointer-events:none;width:74px;height:74px;margin:-37px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#bae6fd 32%,#0284c7 58%,transparent 72%);box-shadow:0 0 42px 14px rgba(56,189,248,.8);animation:game-fun-pop 1.5s ease-out forwards}';
+    '.game-fun-hud{position:fixed;inset:12px;z-index:9996;pointer-events:none;border:2px solid rgba(56,189,248,.75);border-radius:18px;box-shadow:inset 0 0 60px rgba(56,189,248,.25);color:#7dd3fc;font:700 13px monospace;padding:14px}' +
+    '.game-fun-reactor{position:fixed;left:50%;top:44%;z-index:9999;pointer-events:none;width:74px;height:74px;margin:-37px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#bae6fd 32%,#0284c7 58%,transparent 72%);box-shadow:0 0 42px 14px rgba(56,189,248,.8);animation:game-fun-pop 1.5s ease-out forwards}' +
+    'canvas.game-fun-aura-gold{box-shadow:0 0 28px 6px rgba(250,204,21,.65),inset 0 0 24px rgba(250,204,21,.22)!important;border-radius:6px}' +
+    'canvas.game-fun-aura-iron{box-shadow:0 0 28px 6px rgba(56,189,248,.65),inset 0 0 24px rgba(220,38,38,.25)!important;border-radius:6px}';
   document.head.append(st);
   const toast = document.createElement('div');
   toast.className = 'game-fun-toast';
@@ -118,6 +122,7 @@ export function mountFunEgg(labId) {
   rainTimer = null;
   document.body.classList.remove('game-fun-neon');
   document.querySelectorAll('.game-fun-hud,.game-fun-reactor,.game-fun-cosmos').forEach((el) => el.remove());
+  document.querySelectorAll('canvas').forEach((cv) => cv.classList.remove('game-fun-aura-gold', 'game-fun-aura-iron'));
 
   const egg = EGGS[labId];
   if (!egg) return;
@@ -136,8 +141,94 @@ export function mountFunEgg(labId) {
   else (document.querySelector('#work') || document.body).prepend(row);
 
   let active = false;
+  let clothStage = 0; // 0: original, 1: 黃金聖衣, 2: 鋼鐵戰甲
+  let savedPixels = null;
+  let savedImage = '';
   btn.addEventListener('click', () => {
     const stage = document.querySelector('.workgrid .panel') || document.querySelector('#stage') || document.querySelector('canvas');
+
+    // Special multi-stage real armor-up for Lab 01 Character Studio
+    if (egg.effect === 'cloth') {
+      const labApi = window.__CAVEDU_LAB__;
+      const st = labApi ? labApi.getState() : null;
+      const cv = document.querySelector('#cv');
+      const rect = cv ? cv.getBoundingClientRect() : null;
+      const cx = rect ? (rect.left + rect.width * 0.72) : window.innerWidth * 0.5;
+      const cy = rect ? (rect.top + rect.height * 0.5) : window.innerHeight * 0.45;
+
+      clothStage = (clothStage + 1) % 3;
+      document.querySelectorAll('.game-fun-hud,.game-fun-reactor,.game-fun-cosmos').forEach((el) => el.remove());
+      if (cv) cv.classList.remove('game-fun-aura-gold', 'game-fun-aura-iron');
+
+      if (clothStage === 1) {
+        // Save original character before transforming
+        if (st) {
+          savedPixels = st.pixels.slice();
+          savedImage = st.image || '';
+          st.pixels = pixelTemplate(1);
+          st.image = '';
+          window.dispatchEvent(new CustomEvent('cavedu:character-changed'));
+        }
+        playSound('cloth');
+        btn.classList.add('active');
+        btn.textContent = '🦾 切換鋼鐵戰甲';
+        if (cv) cv.classList.add('game-fun-aura-gold');
+        showToast('燃燒吧小宇宙！已著裝「黃金聖衣」（點一下切換鋼鐵戰甲）✨⚜️');
+        const glow = document.createElement('div');
+        glow.className = 'game-fun-cosmos';
+        document.body.append(glow);
+        setTimeout(() => glow.remove(), 1700);
+        ['👑', '🛡️', '⚜️', '✨', '⭐', '🥾', '🧤', '🔥'].forEach((glyph, i) => {
+          const el = document.createElement('span');
+          el.className = 'game-fun-cloth-piece';
+          el.textContent = glyph;
+          const ang = (i / 8) * Math.PI * 2;
+          el.style.left = (cx + Math.cos(ang) * 260) + 'px';
+          el.style.top = (cy + Math.sin(ang) * 200) + 'px';
+          document.body.append(el);
+          requestAnimationFrame(() => {
+            el.style.left = (cx - 16) + 'px';
+            el.style.top = (cy - 16) + 'px';
+            el.style.transform = 'scale(1.25) rotate(360deg)';
+          });
+          setTimeout(() => { el.style.opacity = '0'; }, 900);
+          setTimeout(() => el.remove(), 1350);
+        });
+      } else if (clothStage === 2) {
+        if (st) {
+          st.pixels = pixelTemplate(2);
+          st.image = '';
+          window.dispatchEvent(new CustomEvent('cavedu:character-changed'));
+        }
+        playSound('power');
+        btn.classList.add('active');
+        btn.textContent = '🔓 卸下戰甲還原';
+        if (cv) cv.classList.add('game-fun-aura-iron');
+        showToast('J.A.R.V.I.S.：鋼鐵戰甲着裝完畢！Arc Reactor 100%（再點還原）🦾');
+        const hud = document.createElement('div');
+        hud.className = 'game-fun-hud';
+        hud.textContent = 'MARK SUIT // ARC REACTOR 100% // REPULSORS ONLINE';
+        const reactor = document.createElement('div');
+        reactor.className = 'game-fun-reactor';
+        reactor.style.left = cx + 'px';
+        reactor.style.top = cy + 'px';
+        document.body.append(hud, reactor);
+        setTimeout(() => reactor.remove(), 1500);
+      } else {
+        if (st && savedPixels) {
+          st.pixels = savedPixels.slice();
+          st.image = savedImage;
+          savedPixels = null;
+          savedImage = '';
+          window.dispatchEvent(new CustomEvent('cavedu:character-changed'));
+        }
+        btn.classList.remove('active');
+        btn.textContent = egg.label;
+        showToast('已卸下戰甲，完整還原原本的角色！');
+      }
+      return;
+    }
+
     playSound(egg.sound);
 
     if (egg.effect === 'boom' || egg.effect === 'fall' || egg.effect === 'shake' || egg.effect === 'jelly' || egg.effect === 'spin') {

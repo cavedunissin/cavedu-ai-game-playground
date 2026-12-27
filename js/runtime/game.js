@@ -31,6 +31,10 @@ export function runGame(c, project, notify = () => {}, options = {}) {
 
   let side = 0;
   const p = { x: 34, y: 290, w: 22, h: 29, vx: 0, vy: 0, ground: false, dir: 1 };
+  let wasGround = true;
+  let sx = 1;
+  let sy = 1;
+  const scarf = Array.from({ length: 6 }, () => ({ x: 45, y: 300 }));
   let coins = 0;
   let hp = 100;
   let enemy = 50;
@@ -227,12 +231,33 @@ export function runGame(c, project, notify = () => {}, options = {}) {
     if (key('arrowup', 'w', ' ') && p.ground) {
       p.vy = -project.jump;
       p.ground = false;
+      sx = 0.80;
+      sy = 1.24;
       playSfx('jump');
     }
     p.vy = Math.min(650, p.vy + project.gravity * dt);
     move('x', p.vx * dt);
     p.ground = false;
     move('y', p.vy * dt);
+    if (!wasGround && p.ground) {
+      sx = 1.26;
+      sy = 0.78;
+    }
+    wasGround = p.ground;
+    sx += (1 - sx) * Math.min(1, dt * 14);
+    sy += (1 - sy) * Math.min(1, dt * 14);
+    // Flowing cape/scarf trail physics
+    const anchorX = p.x + p.w / 2 - p.dir * 6;
+    const anchorY = p.y + 12;
+    scarf[0].x = anchorX;
+    scarf[0].y = anchorY;
+    for (let i = 1; i < scarf.length; i++) {
+      const prev = scarf[i - 1];
+      const windX = -p.dir * 3.8 + Math.sin(t * 9 + i * 0.9) * 1.4;
+      const windY = 1.4 + Math.cos(t * 7 + i * 0.7) * 0.9 - p.vy * 0.004;
+      scarf[i].x += (prev.x + windX - scarf[i].x) * Math.min(1, dt * 22);
+      scarf[i].y += (prev.y + windY - scarf[i].y) * Math.min(1, dt * 22);
+    }
 
     if (key('e')) { keys.e = false; interact(); }
     if (key('f')) attack();
@@ -343,23 +368,53 @@ export function runGame(c, project, notify = () => {}, options = {}) {
       }
     });
 
-    // Guard NPC
-    g.fillStyle = '#dfc98e';
-    g.fillRect(6, 296, 19, 31);
-    g.fillStyle = '#14283d';
-    g.fillRect(9, 300, 13, 7);
+    // Guard NPC (hooded cloak + glowing staff)
+    g.fillStyle = 'rgba(0,0,0,0.32)';
+    g.beginPath(); g.ellipse(16, 327, 13, 4, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#92400e';
+    g.beginPath(); g.moveTo(4, 327); g.lineTo(10, 294); g.lineTo(22, 294); g.lineTo(27, 327); g.closePath(); g.fill();
+    g.fillStyle = '#f5c542';
+    g.beginPath(); g.roundRect(7, 289, 17, 15, 6); g.fill();
+    g.fillStyle = '#0f1b28';
+    g.fillRect(10, 294, 12, 6);
+    g.fillStyle = '#7dd3fc';
+    g.fillRect(12, 296, 3, 2); g.fillRect(17, 296, 3, 2);
+    g.strokeStyle = '#cbd5e1'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(28, 327); g.lineTo(28, 288); g.stroke();
+    g.fillStyle = '#fde047';
+    g.beginPath(); g.arc(28, 285, 4 + Math.sin(t * 5) * 0.7, 0, Math.PI * 2); g.fill();
 
-    // Dark world enemy
+    // Dark world enemy (horned shadow fiend with glowing eyes + aura)
     if (side && enemy > 0) {
-      g.fillStyle = '#d76d8f';
-      g.fillRect(462, 290, 29, 38);
-      g.fillStyle = '#f4ecf6';
-      g.fillRect(468, 296, 4, 4);
-      g.fillRect(480, 296, 4, 4);
+      const hover = Math.sin(t * 4) * 3;
+      g.fillStyle = 'rgba(0,0,0,0.36)';
+      g.beginPath(); g.ellipse(476, 327, 18, 4.5, 0, 0, Math.PI * 2); g.fill();
+      g.save();
+      g.translate(476, 308 + hover);
+      const aura = g.createRadialGradient(0, 0, 4, 0, 0, 28);
+      aura.addColorStop(0, 'rgba(232, 74, 128, 0.35)');
+      aura.addColorStop(1, 'rgba(232, 74, 128, 0)');
+      g.fillStyle = aura;
+      g.beginPath(); g.arc(0, 0, 28, 0, Math.PI * 2); g.fill();
+      // Horns
+      g.fillStyle = '#4c1d45';
+      g.beginPath(); g.moveTo(-12, -14); g.lineTo(-19, -27); g.lineTo(-5, -18); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(12, -14); g.lineTo(19, -27); g.lineTo(5, -18); g.closePath(); g.fill();
+      // Jagged shadow body
+      g.fillStyle = '#881337';
+      g.beginPath(); g.roundRect(-15, -18, 30, 34, 9); g.fill();
+      g.fillStyle = '#d74c7c';
+      g.beginPath(); g.roundRect(-12, -15, 24, 26, 7); g.fill();
+      // Glowing eyes
+      g.fillStyle = '#fff1f2';
+      g.shadowColor = '#fb7185'; g.shadowBlur = 8;
+      g.fillRect(-8, -7, 5, 4); g.fillRect(3, -7, 5, 4);
+      g.shadowBlur = 0;
+      g.restore();
       g.fillStyle = '#212a39';
-      g.fillRect(460, 282, 34, 4);
-      g.fillStyle = '#e67f9a';
-      g.fillRect(460, 282, (34 * enemy) / 50, 4);
+      g.fillRect(458, 274 + hover * 0.4, 36, 5);
+      g.fillStyle = '#fb7185';
+      g.fillRect(458, 274 + hover * 0.4, (36 * enemy) / 50, 5);
       if (showHitbox) {
         g.strokeStyle = '#ff6d91';
         g.lineWidth = 1.5;
@@ -367,26 +422,67 @@ export function runGame(c, project, notify = () => {}, options = {}) {
       }
     }
 
-    // Player animation driven by Lab 03 frames
+    // Player animation driven by Lab 03 frames + armor aura + scarf + squash-stretch
     const moving = p.ground && Math.abs(p.vx) > 0;
+    const isGoldSuit = (project.pixels || []).includes('#f7c948');
+    const isIronSuit = (project.pixels || []).includes('#dc2626') && (project.pixels || []).includes('#eab308');
     const animPose = project.frames && project.frames.length
       ? interpol(project.frames, moving ? (t * 2.2) % 1 : 0)
       : [0, 0, 0, 0, 0];
-    const tiltRad = (moving ? animPose[0] * 0.004 : 0);
+    const tiltRad = moving ? animPose[0] * 0.004 : 0;
+    const breathe = moving ? 0 : Math.sin(t * 3.5) * 0.025;
     const bob = moving ? Math.sin(t * 18) * 1.8 + (animPose[3] || 0) * 0.03 : 0;
 
+    // Ground contact shadow (shrinks with jump height)
+    const groundDist = Math.max(0, 298 - p.y);
+    const shScale = Math.max(0.45, 1 - groundDist / 160);
+    g.fillStyle = `rgba(0,0,0,${(0.36 * shScale).toFixed(2)})`;
+    g.beginPath();
+    g.ellipse(p.x + p.w / 2, p.y + p.h + 1, 16 * shScale, 4.2 * shScale, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // Flowing scarf / cape ribbon behind hero
+    const scarfColor = isGoldSuit ? '#dc2626' : (isIronSuit ? '#eab308' : '#64d8d1');
     g.save();
-    g.translate(p.x + p.w / 2, p.y + p.h / 2 + bob);
-    g.scale(p.dir, 1);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.strokeStyle = scarfColor;
+    for (let i = 1; i < scarf.length; i++) {
+      g.globalAlpha = 1 - i * 0.12;
+      g.lineWidth = Math.max(2, 8 - i * 1.1);
+      g.beginPath();
+      g.moveTo(scarf[i - 1].x, scarf[i - 1].y);
+      g.lineTo(scarf[i].x, scarf[i].y);
+      g.stroke();
+    }
+    g.restore();
+
+    g.save();
+    g.translate(p.x + p.w / 2, p.y + p.h + bob);
+    g.scale(p.dir * sx, sy + breathe);
+    g.translate(0, -p.h / 2);
     g.rotate(tiltRad);
+
+    // Subtle cosmos / arc aura for Gold Cloth & Iron Suit
+    if (isGoldSuit || isIronSuit) {
+      const auraColor = isGoldSuit ? 'rgba(250, 204, 21, 0.32)' : 'rgba(56, 189, 248, 0.30)';
+      const ag = g.createRadialGradient(0, 0, 4, 0, 0, 30);
+      ag.addColorStop(0, auraColor);
+      ag.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = ag;
+      g.beginPath();
+      g.arc(0, 0, 30 + Math.sin(t * 7) * 2, 0, Math.PI * 2);
+      g.fill();
+    }
+
     if (project.image && img.complete && img.naturalWidth) {
-      g.drawImage(img, -21, -21, 42, 42);
+      g.drawImage(img, -22, -26, 44, 44);
     } else {
-      const k = 2.6;
+      const k = 2.65;
       project.pixels.forEach((v, i) => {
         if (v) {
           g.fillStyle = v;
-          g.fillRect(-20.8 + (i % 16) * k, -20.8 + Math.floor(i / 16) * k, k + 0.1, k + 0.1);
+          g.fillRect(-21.2 + (i % 16) * k, -26 + Math.floor(i / 16) * k, k + 0.15, k + 0.15);
         }
       });
     }

@@ -14,9 +14,9 @@ export function renderCharacter(ctx) {
   controls(`
     <h3>像素角色工作台</h3>
     <div class="row">
-      <button id="robot">機甲</button>
-      <button id="knight">騎士</button>
-      <button id="space">太空人</button>
+      <button id="robot">星界機甲</button>
+      <button id="knight">黃金聖衣</button>
+      <button id="space">鋼鐵戰甲</button>
     </div>
     <label>畫筆顏色 <input type="color" id="ink" value="${ink}"></label>
     <div class="row">
@@ -162,5 +162,12 @@ export function renderCharacter(ctx) {
   });
 
   img.onload = draw;
+  const onCharChanged = () => {
+    img = imageFor(state.image);
+    img.onload = draw;
+    draw();
+  };
+  window.addEventListener('cavedu:character-changed', onCharChanged);
+  if (ctx.setCleanup) ctx.setCleanup(() => window.removeEventListener('cavedu:character-changed', onCharChanged));
   draw();
 }

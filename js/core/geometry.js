@@ -1,43 +1,129 @@
 import { W, H, TILE_SIZE, MAP_OFFSET_Y, tileColors, weapons } from './config.js';
 import { clamp } from './utils.js';
 
-export function pixelTemplate(kind = 0, col = '#64d8d1') {
+function gridToPixels(rows, palette) {
   const p = Array(256).fill('');
-  const rect = (x, y, w, h, c) => {
-    for (let j = y; j < y + h; j++) {
-      for (let i = x; i < x + w; i++) p[j * 16 + i] = c;
+  for (let y = 0; y < 16; y++) {
+    const row = rows[y] || '';
+    for (let x = 0; x < 16; x++) {
+      const ch = row[x];
+      if (ch && ch !== '.' && palette[ch]) p[y * 16 + x] = palette[ch];
     }
-  };
-  const d = '#26374d';
-  const a = col;
-  const b = '#e4eff7';
-  rect(5, 1, 6, 1, d);
-  rect(4, 2, 8, 5, d);
-  rect(5, 2, 6, 3, a);
-  rect(5, 5, 6, 1, '#142536');
-  rect(6, 5, 1, 1, b);
-  rect(9, 5, 1, 1, b);
-  rect(5, 7, 6, 5, a);
-  rect(6, 8, 4, 2, d);
-  rect(2, 7, 3, 4, d);
-  rect(11, 7, 3, 4, d);
-  rect(3, 8, 1, 3, a);
-  rect(12, 8, 1, 3, a);
-  rect(5, 12, 2, 3, d);
-  rect(9, 12, 2, 3, d);
-  rect(4, 14, 3, 1, a);
-  rect(9, 14, 3, 1, a);
-  if (kind === 1) {
-    rect(4, 1, 8, 1, '#ffce79');
-    rect(3, 7, 2, 5, '#b78b55');
-    rect(11, 7, 2, 5, '#b78b55');
-  }
-  if (kind === 2) {
-    rect(4, 2, 8, 4, '#dce4ef');
-    rect(5, 3, 6, 2, '#3a738b');
-    rect(6, 7, 4, 4, '#dce4ef');
   }
   return p;
+}
+
+/**
+ * 3 iconic, multi-tone 16x16 pixel protagonists (no flat rectangle soup):
+ *  0 = 星界機甲 (Star Mech — teal/slate visor armor + glowing core + antenna)
+ *  1 = 黃金聖衣 (Gold Cloth — radiant 4-tone gold + winged tiara + crimson cape)
+ *  2 = 鋼鐵戰甲 (Mark Suit — crimson/gold faceplate + cyan Arc Reactor + repulsors)
+ */
+export function pixelTemplate(kind = 0, col = '#64d8d1') {
+  const main = /^#[0-9a-f]{6}$/i.test(col) ? col : '#64d8d1';
+
+  if (kind === 1) {
+    // 黃金聖衣 (Saint Gold Cloth): winged golden tiara, crimson cape, radiant armor
+    const pal = {
+      K: '#3b2108', // dark bronze outline
+      S: '#8c5310', // deep gold shadow
+      G: '#d9961d', // mid gold
+      B: '#f7c948', // bright gold
+      H: '#fff5b8', // specular glint
+      R: '#b91c1c', // crimson cape shadow
+      C: '#ef4444', // crimson cape highlight
+      F: '#f6d2b8', // warm skin
+      E: '#5ff5ff', // cosmos eyes
+      W: '#ffffff', // pure sparkle
+      D: '#1d1428'  // inner shadow
+    };
+    const rows = [
+      '..H...H..H...H..',
+      '..BH.BHBBHB.HB..',
+      '...KBBBBBBBBK...',
+      '...KBHBBBBHBK...',
+      '...KGSFFFFSGK...',
+      '...KDEWFFWEDK...',
+      '.RKSSGGGGGGSSKR.',
+      'RCHBBGWHHGGBBHCR',
+      'RCKBGGWWWWGGBKCR',
+      'RKGBBSBBBBSSBGKR',
+      '.R.KGSHHHHSGK.R.',
+      '.R..KSGKKGSK..R.',
+      '....KBK..KBK....',
+      '....KGS..SGK....',
+      '...KBBK..KBBK...',
+      '...KKKK..KKKK...'
+    ];
+    return gridToPixels(rows, pal);
+  }
+
+  if (kind === 2) {
+    // 鋼鐵戰甲 (Mark-style Crimson & Gold with glowing Arc Reactor)
+    const pal = {
+      K: '#2a0d12', // dark edge
+      D: '#7f1d1d', // crimson shadow
+      R: '#dc2626', // crimson primary
+      L: '#ff5f56', // crimson highlight
+      S: '#b47412', // gold shadow
+      G: '#eab308', // gold mid
+      H: '#fef08a', // gold glint
+      A: '#0ea5e9', // arc reactor outer glow
+      C: '#7dd3fc', // arc reactor cyan
+      W: '#ffffff'  // pure reactor / eye core
+    };
+    const rows = [
+      '.....KKRRKK.....',
+      '....KLRRGRLK....',
+      '...KLRGGGGRLK...',
+      '...KRGGHHGGRK...',
+      '...KRGWWWWGRK...',
+      '...KRSGGGGSRK...',
+      '..KLLRDDDDDRLK..',
+      '.KGRDRAAAAADRGK.',
+      '.KRKDRACWCADRKK.',
+      '.KDSDRAAAAADSDK.',
+      '.KCK.KSRGRSK.CK.',
+      '.....KRDKDRK....',
+      '.....KGS.SGK....',
+      '....KRGK.KGRK...',
+      '....KLDK.KDLK...',
+      '....KKKK.KKKK...'
+    ];
+    return gridToPixels(rows, pal);
+  }
+
+  // Default kind 0: 星界機甲 (Star Mech — sleek visor, antenna, energy core, jet boots)
+  const pal = {
+    K: '#121e2e', // crisp dark outline
+    D: '#243a52', // slate shadow
+    M: '#3b5b78', // metallic mid-slate
+    T: main,      // user-selectable primary armor color
+    H: '#c4fff7', // armor specular highlight
+    V: '#0a1929', // visor recess
+    E: '#5ff5ff', // glowing visor / core
+    G: '#ffc478', // amber accent trim
+    W: '#ffffff'  // glint
+  };
+  const rows = [
+    '.......KW.......',
+    '......KTTK......',
+    '....KKHTTHKK....',
+    '...KDTTTTTTDK...',
+    '...KDTVVVVTDK...',
+    '...KTVEWWEVTK...',
+    '..KDMDTTTTDMDK..',
+    '.KHTTMTGGTMTTK..',
+    '.KDTTDTWETDTTHK.',
+    '.KMTKDTTTTDKMTK.',
+    '..KK.KGGGGK.KK..',
+    '.....KDTTDK.....',
+    '....KDMKKMDK....',
+    '....KDT..TDK....',
+    '...KHTK..KTHK...',
+    '...KKKK..KKKK...'
+  ];
+  return gridToPixels(rows, pal);
 }
 
 export function mapGen(seed, side = 0) {
@@ -132,72 +218,297 @@ export function drawGear(g, w, shield, x, y, k = 1) {
   g.restore();
 }
 
+function detectArmorTheme(pixels) {
+  const nonEmpty = (pixels || []).filter(Boolean);
+  if (nonEmpty.includes('#dc2626') && nonEmpty.includes('#eab308')) {
+    return {
+      kind: 'iron',
+      primary: '#dc2626',
+      shade: '#7f1d1d',
+      accent: '#eab308',
+      trim: '#fef08a',
+      core: '#7dd3fc',
+      cape: null,
+      crest: 'iron'
+    };
+  }
+  if (nonEmpty.includes('#f7c948') && nonEmpty.includes('#d9961d')) {
+    return {
+      kind: 'gold',
+      primary: '#f7c948',
+      shade: '#a96b10',
+      accent: '#fff5b8',
+      trim: '#ffe066',
+      core: '#5ff5ff',
+      cape: '#b91c1c',
+      crest: 'gold'
+    };
+  }
+  const color = nonEmpty.find((c) => c !== '#121e2e' && c !== '#26374d' && c !== '#ffffff') || '#64d8d1';
+  return {
+    kind: 'mech',
+    primary: color,
+    shade: '#263f57',
+    accent: '#ffc478',
+    trim: '#c4fff7',
+    core: '#5ff5ff',
+    cape: '#2563eb55',
+    crest: 'mech'
+  };
+}
+
 export function pose(g, a, state, show = true, x = 320, y = 184, scale = 1, gear = false) {
   const r = Math.PI / 180;
+  const theme = detectArmorTheme(state.pixels);
   g.save();
   g.translate(x, y);
   g.scale(scale, scale);
 
-  function seg(sx, sy, len, ang, c) {
+  function seg(sx, sy, len, ang, fill, outline = '#0f1b28', width = 22) {
     const X = sx + Math.sin(ang * r) * len;
     const Y = sy + Math.cos(ang * r) * len;
     g.lineCap = 'round';
-    g.strokeStyle = c;
-    g.lineWidth = 24;
+    // Crisp dark armor silhouette outline
+    g.strokeStyle = outline;
+    g.lineWidth = width + 5;
     g.beginPath();
     g.moveTo(sx, sy);
     g.lineTo(X, Y);
     g.stroke();
-    if (show) {
-      g.strokeStyle = '#f7c37b';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(sx, sy);
-      g.lineTo(X, Y);
-      g.stroke();
-      g.fillStyle = '#6be2b8';
-      g.beginPath();
-      g.arc(sx, sy, 5, 0, Math.PI * 2);
-      g.fill();
-    }
+    // Main armored limb
+    g.strokeStyle = fill;
+    g.lineWidth = width;
+    g.beginPath();
+    g.moveTo(sx, sy);
+    g.lineTo(X, Y);
+    g.stroke();
+    // Specular edge strip
+    g.strokeStyle = 'rgba(255,255,255,0.22)';
+    g.lineWidth = Math.max(3, width * 0.22);
+    g.beginPath();
+    g.moveTo(sx - 2, sy);
+    g.lineTo(X - 2, Y);
+    g.stroke();
     return [X, Y];
   }
 
-  const color = state.pixels.find((c) => c && c !== '#26374d') || '#74e6bd';
-  g.save();
-  g.rotate((a[0] || 0) * r);
-  seg(-18, 47, 55, a[3] || 0, color);
-  seg(18, 47, 55, a[4] || 0, color);
-  let p = seg(-38, -36, 40, a[1] || 0, color);
-  seg(p[0], p[1], 39, (a[1] || 0) + (a[2] || 0), color);
-  p = seg(38, -36, 40, -(a[1] || 0), color);
-  const q = seg(p[0], p[1], 39, -(a[1] || 0) - (a[2] || 0), color);
-
-  g.fillStyle = color;
-  g.beginPath();
-  g.roundRect(-35, -50, 70, 103, 15);
-  g.fill();
-  g.fillStyle = '#1a2b3c';
-  g.fillRect(-22, -30, 44, 44);
-  g.fillStyle = color;
-  g.beginPath();
-  g.roundRect(-37, -112, 74, 55, 14);
-  g.fill();
-  g.fillStyle = '#102331';
-  g.fillRect(-25, -98, 50, 20);
-  g.fillStyle = '#e8f7fe';
-  g.fillRect(-17, -93, 10, 6);
-  g.fillRect(7, -93, 10, 6);
-
-  if (show) {
+  function boneLine(sx, sy, ex, ey) {
+    if (!show) return;
     g.strokeStyle = '#f7c37b';
     g.lineWidth = 2;
     g.beginPath();
-    g.moveTo(0, -75);
-    g.lineTo(0, 45);
+    g.moveTo(sx, sy);
+    g.lineTo(ex, ey);
     g.stroke();
     g.fillStyle = '#6be2b8';
-    [[-38, -36], [38, -36], [0, 45], [0, -50]].forEach(([jx, jy]) => {
+    g.beginPath();
+    g.arc(sx, sy, 5, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  g.save();
+  g.rotate((a[0] || 0) * r);
+
+  // Flowing cape / wings behind torso (Gold Cloth crimson cape or subtle mech stabilizer)
+  if (theme.kind === 'gold') {
+    g.fillStyle = '#991b1b';
+    g.beginPath();
+    g.moveTo(-40, -44);
+    g.lineTo(40, -44);
+    g.lineTo(58, 96);
+    g.lineTo(0, 82);
+    g.lineTo(-58, 96);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#f7c94855';
+    g.lineWidth = 2;
+    g.stroke();
+  } else if (theme.kind === 'iron') {
+    g.fillStyle = '#b4741244';
+    g.beginPath();
+    g.moveTo(-44, -40);
+    g.lineTo(-60, -10);
+    g.lineTo(-32, 16);
+    g.closePath();
+    g.moveTo(44, -40);
+    g.lineTo(60, -10);
+    g.lineTo(32, 16);
+    g.closePath();
+    g.fill();
+  }
+
+  // Ground contact shadow
+  g.fillStyle = 'rgba(0,0,0,0.32)';
+  g.beginPath();
+  g.ellipse(0, 118, 52, 9, 0, 0, Math.PI * 2);
+  g.fill();
+
+  // Legs with boot cuffs
+  const lf = seg(-19, 47, 56, a[3] || 0, theme.shade, '#0f1b28', 22);
+  const rf = seg(19, 47, 56, a[4] || 0, theme.primary, '#0f1b28', 22);
+  [lf, rf].forEach(([fx, fy]) => {
+    g.fillStyle = theme.kind === 'iron' ? theme.primary : theme.accent;
+    g.beginPath();
+    g.roundRect(fx - 14, fy - 7, 28, 16, 6);
+    g.fill();
+  });
+
+  // Back arm (darker for depth separation)
+  const lb0 = seg(-40, -34, 40, a[1] || 0, theme.shade, '#0f1b28', 20);
+  const lb1 = seg(lb0[0], lb0[1], 39, (a[1] || 0) + (a[2] || 0), theme.shade, '#0f1b28', 18);
+
+  // Sculpted torso armor plate
+  g.fillStyle = '#0f1b28';
+  g.beginPath();
+  g.roundRect(-39, -54, 78, 108, 16);
+  g.fill();
+  g.fillStyle = theme.primary;
+  g.beginPath();
+  g.roundRect(-35, -50, 70, 100, 13);
+  g.fill();
+  // Chest plate dark bevel
+  g.fillStyle = theme.shade;
+  g.beginPath();
+  g.moveTo(-27, -40);
+  g.lineTo(27, -40);
+  g.lineTo(20, 12);
+  g.lineTo(-20, 12);
+  g.closePath();
+  g.fill();
+  // Glowing chest core / Arc Reactor
+  const coreGrad = g.createRadialGradient(0, -16, 2, 0, -16, 20);
+  coreGrad.addColorStop(0, '#ffffff');
+  coreGrad.addColorStop(0.45, theme.core);
+  coreGrad.addColorStop(1, 'rgba(95,245,255,0)');
+  g.fillStyle = coreGrad;
+  g.beginPath();
+  g.arc(0, -16, 20, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  if (theme.kind === 'gold') {
+    g.moveTo(0, -25); g.lineTo(9, -16); g.lineTo(0, -7); g.lineTo(-9, -16); g.closePath();
+  } else {
+    g.arc(0, -16, 8, 0, Math.PI * 2);
+  }
+  g.fill();
+  // Belt / waist armor
+  g.fillStyle = theme.accent;
+  g.beginPath();
+  g.roundRect(-35, 32, 70, 14, 5);
+  g.fill();
+  g.fillStyle = '#0f1b28';
+  g.fillRect(-10, 34, 20, 10);
+  g.fillStyle = theme.core;
+  g.fillRect(-6, 36, 12, 6);
+
+  // Winged / sculpted shoulder pauldrons
+  [-38, 38].forEach((sx, idx) => {
+    const dir = idx === 0 ? -1 : 1;
+    g.fillStyle = '#0f1b28';
+    g.beginPath();
+    g.roundRect(sx - 20, -56, 40, 28, 10);
+    g.fill();
+    g.fillStyle = theme.kind === 'gold' ? theme.accent : theme.primary;
+    g.beginPath();
+    g.roundRect(sx - 17, -53, 34, 22, 8);
+    g.fill();
+    if (theme.kind === 'gold') {
+      g.fillStyle = theme.primary;
+      g.beginPath();
+      g.moveTo(sx + dir * 10, -50);
+      g.lineTo(sx + dir * 32, -68);
+      g.lineTo(sx + dir * 18, -38);
+      g.closePath();
+      g.fill();
+    }
+  });
+
+  // Sculpted helmet & crest
+  g.fillStyle = '#0f1b28';
+  g.beginPath();
+  g.roundRect(-41, -116, 82, 62, 18);
+  g.fill();
+  g.fillStyle = theme.primary;
+  g.beginPath();
+  g.roundRect(-37, -112, 74, 54, 15);
+  g.fill();
+
+  if (theme.crest === 'gold') {
+    // Winged Gold Cloth tiara / crown
+    g.fillStyle = '#fff5b8';
+    g.beginPath();
+    g.moveTo(-22, -108); g.lineTo(-42, -138); g.lineTo(-10, -112); g.closePath();
+    g.moveTo(22, -108); g.lineTo(42, -138); g.lineTo(10, -112); g.closePath();
+    g.moveTo(0, -134); g.lineTo(9, -110); g.lineTo(-9, -110); g.closePath();
+    g.fill();
+    g.strokeStyle = '#a96b10';
+    g.lineWidth = 2;
+    g.stroke();
+  } else if (theme.crest === 'iron') {
+    // Gold faceplate mask
+    g.fillStyle = theme.accent;
+    g.beginPath();
+    g.roundRect(-26, -102, 52, 42, 10);
+    g.fill();
+    g.fillStyle = '#7f1d1d';
+    g.fillRect(-10, -68, 20, 4);
+  } else {
+    // Mech antenna fin
+    g.fillStyle = theme.trim;
+    g.beginPath();
+    g.moveTo(0, -136); g.lineTo(8, -110); g.lineTo(-8, -110); g.closePath();
+    g.fill();
+  }
+
+  // Glowing visor & eyes
+  if (theme.kind === 'iron') {
+    g.fillStyle = '#e0f7ff';
+    g.shadowColor = '#5ff5ff';
+    g.shadowBlur = 10;
+    g.fillRect(-20, -90, 14, 6);
+    g.fillRect(6, -90, 14, 6);
+    g.shadowBlur = 0;
+  } else {
+    g.fillStyle = '#0c1c2c';
+    g.beginPath();
+    g.roundRect(-27, -96, 54, 21, 7);
+    g.fill();
+    g.fillStyle = theme.core;
+    g.shadowColor = theme.core;
+    g.shadowBlur = 8;
+    g.beginPath();
+    g.roundRect(-19, -91, 13, 8, 3);
+    g.roundRect(6, -91, 13, 8, 3);
+    g.fill();
+    g.shadowBlur = 0;
+    // Specular visor glint
+    g.fillStyle = 'rgba(255,255,255,0.65)';
+    g.fillRect(-22, -94, 16, 2);
+  }
+
+  // Foreground arm & gauntlet
+  const rf0 = seg(40, -34, 40, -(a[1] || 0), theme.primary, '#0f1b28', 20);
+  const q = seg(rf0[0], rf0[1], 39, -(a[1] || 0) - (a[2] || 0), theme.kind === 'iron' ? theme.primary : theme.accent, '#0f1b28', 18);
+  // Repulsor / fist glow dot
+  if (theme.kind === 'iron' || theme.kind === 'gold') {
+    g.fillStyle = theme.core;
+    g.beginPath();
+    g.arc(q[0], q[1], 4.5, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // FK skeleton overlay on top when enabled
+  if (show) {
+    boneLine(-19, 47, lf[0], lf[1]);
+    boneLine(19, 47, rf[0], rf[1]);
+    boneLine(-40, -34, lb0[0], lb0[1]);
+    boneLine(lb0[0], lb0[1], lb1[0], lb1[1]);
+    boneLine(40, -34, rf0[0], rf0[1]);
+    boneLine(rf0[0], rf0[1], q[0], q[1]);
+    boneLine(0, -75, 0, 45);
+    g.fillStyle = '#6be2b8';
+    [[-40, -34], [40, -34], [0, 45], [0, -50]].forEach(([jx, jy]) => {
       g.beginPath();
       g.arc(jx, jy, 5, 0, Math.PI * 2);
       g.fill();
