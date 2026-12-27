@@ -24,6 +24,7 @@ import { renderAudio } from './labs/09-audio.js';
 import { renderMesh } from './labs/10-mesh.js';
 import { renderMocap } from './labs/11-mocap.js';
 import { renderComposer } from './labs/12-composer.js';
+import { renderSimReady } from './labs/13-simready.js';
 
 const RENDERERS = [
   renderCharacter,
@@ -37,7 +38,8 @@ const RENDERERS = [
   renderAudio,
   renderMesh,
   renderMocap,
-  renderComposer
+  renderComposer,
+  renderSimReady
 ];
 
 const state = loadInitialState();

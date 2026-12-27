@@ -20,7 +20,8 @@ const EGGS = {
   audio: { label: '🎵 音符雨', sound: 'chime', effect: 'rain', glyphs: ['🎵', '🎶', '🦆', '🔊'], quote: '四種波形下成音符雨！sine 溫柔、square 復古，包絡決定它多快消失 🎵〰️' },
   mesh: { label: '🌀 3D 模型大迴旋', sound: 'boing', effect: 'spin', quote: '頂點、三角面、法線轉一圈！匯出的 GLB 拿去 Blender 也轉得動 🌀🧊' },
   mocap: { label: '📹 影格差分大搖晃', sound: 'boom', effect: 'shake', quote: '前後影格一相減，動的地方全現形！搖晃的是差分質心，不是 Pose AI 📹〰️' },
-  composer: { label: '🎉 通關煙火大爆發', sound: 'boom', effect: 'boom', quote: '砰！角色、世界、NPC、特效、音效全組裝好了，這才是真的能玩的遊戲（卡通版）🎉🎮' }
+  composer: { label: '🎉 通關煙火大爆發', sound: 'boom', effect: 'boom', quote: '砰！角色、世界、NPC、特效、音效全組裝好了，這才是真的能玩的遊戲（卡通版）🎉🎮' },
+  simready: { label: '🍎 蘋果道具雨', sound: 'quack', effect: 'rain', glyphs: ['🍎', '🪑', '🚲', '🦆'], quote: '中文點菜、AI 搬道具！621,899 面減到 5,241 面，蘋果下雨也不怕卡 🍎🪑' }
 };
 
 let rainTimer = null;

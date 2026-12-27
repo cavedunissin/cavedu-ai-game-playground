@@ -172,5 +172,20 @@ export const LABS = [
     principle: 'Composer 直接呼叫與「匯出可玩 HTML 遊戲」相同的 runtime 核心，確保編輯器與獨立檔行為一致。',
     limit: '3D GLB 模型尚未進入 2D runtime；匯出的單檔為純 Canvas + Web Audio 零相依 HTML。',
     refs: []
+  },
+  {
+    id: 'simready',
+    titleZh: '中文點菜搬道具',
+    titleEn: 'SimReady Prop Kit',
+    subtitle: '用中文點菜，AI 去 NVIDIA SimReady 素材庫搬道具組場景',
+    modeLabel: '真實素材管線',
+    tech: 'NVIDIA SimReady 免費素材庫（3,285 樣）中文搜尋、縮圖挑選、減面合併成 glTF、KTX2 貼圖壓縮，three.js 即時渲染。',
+    task: '點中文關鍵字（椅子、桌子、木箱、蘋果、腳踏車），看 AI 搬回來的道具、面數變化，拖曳轉動場景、開線框模式看三角面。',
+    principle: '原廠道具面數很高（腳踏車 480,183 面），遊戲用不起；減面（decimation）保留外形把面數砍到 0.8%，貼圖合併成一張再用 KTX2 壓縮，顯卡記憶體 788 MB → 16 MB，整套 5 樣道具只要約 1.2 MB。',
+    limit: '素材庫沒有人物、動物和整棟建築；three.js 走 CDN 需要網路。素材為 CC BY 4.0，使用要標出處並註明有修改（授權文字在操作面板）。',
+    refs: [
+      { label: 'NVIDIA SimReady Assets（CC BY 4.0）', href: 'https://huggingface.co/datasets/nvidia/simready-assets' },
+      { label: 'nvidia-simready-3d 工具（MIT）', href: 'https://github.com/typeu910722-gife/nvidia-simready-3d' }
+    ]
   }
 ];

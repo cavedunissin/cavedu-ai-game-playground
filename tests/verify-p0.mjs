@@ -21,8 +21,8 @@ function test(name, fn) {
   console.log('PASS', name);
 }
 
-test('All 12 labs have complete metadata (tech, task, principle, limit)', () => {
-  assert.equal(LABS.length, 12);
+test('All 13 labs have complete metadata (tech, task, principle, limit)', () => {
+  assert.equal(LABS.length, 13);
   for (const lab of LABS) {
     assert.ok(lab.id && lab.titleZh && lab.titleEn);
     assert.ok(lab.tech && lab.task && lab.principle && lab.limit);
