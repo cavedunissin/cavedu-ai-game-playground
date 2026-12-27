@@ -9,6 +9,8 @@ import {
   getAllProviderStatuses
 } from './core/providers.js';
 import { runGame } from './runtime/game.js';
+import { pixelTemplate } from './core/geometry.js';
+import { startTour } from './core/tour.js';
 import { trackLabVisit } from './konami.js'; // 大彩蛋 B：Konami 密技（import 即初始化）
 import { mountFunEgg } from './fun-eggs-game.js'; // 每 lab 惡趣味小彩蛋
 
@@ -236,6 +238,10 @@ on('modeToggle', () => {
   state.mode = state.mode === 'expert' ? 'teach' : 'expert';
   updateModeButton();
   setLab(currentLab);
+});
+
+on('startTourBtn', () => {
+  startTour({ state, persist, setLab, pixelTemplate });
 });
 
 on('save', saveProject);
