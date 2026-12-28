@@ -5,7 +5,7 @@ import { importFromAssetStudio, isAssetStudioV1 } from '../core/adapter.js';
 import { registerAsset, putAssetBlob } from '../core/assets.js';
 
 export function renderRigging(ctx) {
-  const { state, persist, status, controls, setLab } = ctx;
+  const { state, persist, status, controls, setLab, setCleanup } = ctx;
   const g = setupHiDPI($('#cv'), 640, 400);
   let show = true;
 
@@ -19,10 +19,13 @@ export function renderRigging(ctx) {
     <button id="rigexport" class="primary">匯出教學骨架 JSON</button>
     <div class="divider"></div>
     <h3>Asset Studio 橋接</h3>
-    <button id="importStudio">匯入 Asset Studio v1 JSON</button>
+    <div class="row">
+      <button id="syncStudio" type="button">⚡ 一鍵接收 Studio 同步</button>
+      <button id="importStudio" type="button">匯入 JSON 檔</button>
+    </div>
     <input id="studioFile" type="file" accept=".json,application/json" class="hidden">
     <a class="btn-link" href="asset-studio.html" target="_blank" rel="noopener">開啟進階 15 骨骼工具 ↗</a>
-    <small>此頁示範 FK（前向運動學），支援透過 adapter 轉換匯入 Asset Studio v1 角色與姿勢。</small>
+    <small>在 Asset Studio 按「⚡ 同步回主站」即可免下載直接帶回角色與動作，或上傳 JSON 透過 adapter 轉換。</small>
   `);
 
   function draw() {
@@ -47,37 +50,63 @@ export function renderRigging(ctx) {
     status('已匯出 teaching-rig.json');
   });
 
+  async function applyStudioPayload(parsed) {
+    if (!isAssetStudioV1(parsed)) throw new Error('不是 cavedu-asset-studio-v1 格式的資料');
+    const patch = importFromAssetStudio(parsed);
+    state.rig = patch.rig;
+    state.frames = patch.frames;
+    if (patch.image) {
+      const rec = registerAsset(state, {
+        name: patch.meta.sourceName,
+        kind: 'studio-rig-character',
+        source: 'asset-studio-v1-adapter',
+        license: 'user-provided',
+        width: 480,
+        height: 520
+      });
+      await putAssetBlob(rec.id, patch.image);
+      state.image = patch.image;
+      state.activeAssetId = rec.id;
+    }
+    persist();
+    setLab(1);
+    status(`已橋接匯入「${patch.name}」（${patch.meta.boneCount} 骨 → 5 教學關節，${patch.meta.importedFrames} 關鍵影格）`);
+  }
+
+  on('syncStudio', async () => {
+    try {
+      const raw = localStorage.getItem('cavedu-studio-bridge-v1');
+      if (!raw) throw new Error('尚未收到同步資料，請先在 Asset Studio 點「⚡ 同步回主站」');
+      await applyStudioPayload(JSON.parse(raw));
+    } catch (err) {
+      status('同步失敗：' + err.message);
+    }
+  });
+
   on('importStudio', () => $('#studioFile').click());
   on('studioFile', async (e) => {
     const f = e.target.files[0];
     if (!f) return;
     try {
-      const parsed = JSON.parse(await f.text());
-      if (!isAssetStudioV1(parsed)) throw new Error('請選擇 cavedu-asset-studio-v1 格式的 JSON 檔');
-      const patch = importFromAssetStudio(parsed);
-      state.rig = patch.rig;
-      state.frames = patch.frames;
-      if (patch.image) {
-        const rec = registerAsset(state, {
-          name: patch.meta.sourceName,
-          kind: 'studio-rig-character',
-          source: 'asset-studio-v1-adapter',
-          license: 'user-provided',
-          width: 480,
-          height: 520
-        });
-        await putAssetBlob(rec.id, patch.image);
-        state.image = patch.image;
-        state.activeAssetId = rec.id;
-      }
-      persist();
-      setLab(1);
-      status(`已橋接匯入「${patch.name}」（${patch.meta.boneCount} 骨 → 5 教學關節，${patch.meta.importedFrames} 關鍵影格）`);
+      await applyStudioPayload(JSON.parse(await f.text()));
     } catch (err) {
       status('橋接匯入失敗：' + err.message);
     }
     e.target.value = '';
   }, 'change');
+
+  let bc = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel('cavedu-studio-bridge');
+      bc.onmessage = (ev) => {
+        if (ev.data && isAssetStudioV1(ev.data)) {
+          applyStudioPayload(ev.data).catch(() => {});
+        }
+      };
+    }
+  } catch {}
+  if (setCleanup) setCleanup(() => { if (bc) bc.close(); });
 
   draw();
 }

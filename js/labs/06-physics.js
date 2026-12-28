@@ -37,6 +37,10 @@ export function renderPhysics(ctx) {
     ${slider('gravity', '重力 px/s²', 100, 1600, 10, state.gravity)}
     ${slider('jump', '初始跳速 px/s', 150, 600, 5, state.jump)}
     ${slider('speed', '移動速度 px/s', 40, 300, 5, state.speed)}
+    <div class="row">
+      <button type="button" id="stylePixel" class="${state.renderStyle !== 'rig' ? 'active' : ''}">32×32 像素主角</button>
+      <button type="button" id="styleRig" class="${state.renderStyle === 'rig' ? 'active' : ''}">可動骨架裝甲</button>
+    </div>
     <label class="check-row">
       <input type="checkbox" id="hitboxToggle">
       <span>顯示 Hitbox / Hurtbox 碰撞框</span>
@@ -53,5 +57,17 @@ export function renderPhysics(ctx) {
     const gm = getGame();
     if (gm) gm.setShowHitbox(e.target.checked);
   }, 'change');
+  on('stylePixel', () => {
+    state.renderStyle = 'pixel';
+    persist();
+    $('#stylePixel')?.classList.add('active');
+    $('#styleRig')?.classList.remove('active');
+  });
+  on('styleRig', () => {
+    state.renderStyle = 'rig';
+    persist();
+    $('#styleRig')?.classList.add('active');
+    $('#stylePixel')?.classList.remove('active');
+  });
   bindGameKeys(getGame);
 }

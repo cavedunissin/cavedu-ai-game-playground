@@ -28,6 +28,7 @@ export function defaults() {
     audio: { wave: 'square', freq: 440, duration: 0.25 },
     mesh: { type: 'box', size: 1, color: '#74e6bd' },
     quest: '收集星晶，穿越傳送門，回到守衛處。',
+    renderStyle: 'pixel', // 'pixel' | 'rig'
     mode: 'teach', // 'teach' | 'expert'
     assetsMeta: []
   };
@@ -140,6 +141,7 @@ export function migrateAndValidate(raw) {
       color: isHexColor(raw.mesh.color) && raw.mesh.color ? raw.mesh.color : '#74e6bd'
     },
     quest: String(raw.quest || base.quest).slice(0, 240),
+    renderStyle: raw.renderStyle === 'rig' ? 'rig' : 'pixel',
     mode: raw.mode === 'expert' ? 'expert' : 'teach',
     assetsMeta: Array.isArray(raw.assetsMeta) ? raw.assetsMeta.slice(0, 100) : []
   };

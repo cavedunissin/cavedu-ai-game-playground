@@ -138,6 +138,13 @@ export function renderSimReady(ctx) {
   let loadKitFn = null;
   let currentGroup = null;
   let currentMaterial = null;
+  let currentWorld = null;
+  let collidersCtor = null;
+  let resizeObs = null;
+  let avatarGroup = null;
+  let walkMode = false;
+  const walkKeys = new Set();
+  const avatarPos = { x: 0, y: 0, z: 1.65 };
   let focusTarget = null;
   let sceneIdx = 0;
   let tierIdx = 0;
@@ -174,7 +181,17 @@ export function renderSimReady(ctx) {
       <label class="check-row"><input type="checkbox" id="srSpin"><span>自動旋轉</span></label>
       <label class="check-row"><input type="checkbox" id="srWire"><span>線框模式（看三角面）</span></label>
     </div>
-    <button id="srReset" type="button">回到全景</button>
+    <div class="row">
+      <button id="srReset" type="button">回到全景</button>
+      <button id="srWalk" type="button" class="primary">🚶 走進場景碰撞試玩</button>
+    </div>
+    <div id="srWalkPad" class="row keys hidden">
+      <button type="button" data-wkey="w">▲ 前</button>
+      <button type="button" data-wkey="s">▼ 後</button>
+      <button type="button" data-wkey="a">◀ 左</button>
+      <button type="button" data-wkey="d">▶ 右</button>
+      <small style="width:100%">WASD 或方向鍵走動，親自撞撞看 SimReady 減面碰撞體（Colliders.slide）！</small>
+    </div>
     <div class="divider"></div>
     <div class="validation-box ok" id="srStats"></div>
     <p style="font-size:11px;color:var(--muted);line-height:1.6;margin:0">
@@ -248,11 +265,22 @@ export function renderSimReady(ctx) {
       if (disposed || token !== loadToken) return;
       loadedUrls.add(k.kit);
       const secs = (performance.now() - t0) / 1000;
-      if (currentGroup) scene3d.remove(currentGroup);
+      if (currentGroup) {
+        scene3d.remove(currentGroup);
+        currentGroup.traverse((o) => {
+          if (o.isMesh && o.geometry) o.geometry.dispose();
+        });
+      }
       currentMaterial = kit.material;
       const wire = document.getElementById('srWire');
       if (wire) currentMaterial.wireframe = wire.checked;
-      const { group } = placeFn([kit], s.place);
+      const { group, solids } = placeFn([kit], s.place);
+      currentWorld = collidersCtor ? new collidersCtor(solids) : null;
+      avatarPos.x = 0;
+      avatarPos.y = 0;
+      avatarPos.z = 1.65;
+      if (currentWorld) currentWorld.slide(avatarPos, 0.25);
+      if (avatarGroup) avatarGroup.position.set(avatarPos.x, 0, avatarPos.z);
       group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       currentGroup = group;
       scene3d.add(group);
@@ -284,6 +312,50 @@ export function renderSimReady(ctx) {
     });
   });
 
+  function onWalkKeyDown(e) {
+    if (!walkMode) return;
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+      walkKeys.add(k);
+      e.preventDefault();
+    }
+  }
+  function onWalkKeyUp(e) {
+    walkKeys.delete(e.key.toLowerCase());
+  }
+  function onWalkBlur() { walkKeys.clear(); }
+  window.addEventListener('keydown', onWalkKeyDown);
+  window.addEventListener('keyup', onWalkKeyUp);
+  window.addEventListener('blur', onWalkBlur);
+
+  document.querySelectorAll('[data-wkey]').forEach((b) => {
+    b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); walkKeys.add(b.dataset.wkey); };
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => walkKeys.delete(b.dataset.wkey);
+  });
+
+  on('srWalk', () => {
+    walkMode = !walkMode;
+    walkKeys.clear();
+    const btn = document.getElementById('srWalk');
+    const pad = document.getElementById('srWalkPad');
+    if (btn) {
+      btn.classList.toggle('active', walkMode);
+      btn.textContent = walkMode ? '🎥 切回自由鏡頭' : '🚶 走進場景碰撞試玩';
+    }
+    if (pad) pad.classList.toggle('hidden', !walkMode);
+    if (avatarGroup) avatarGroup.visible = walkMode;
+    if (walkMode) {
+      avatarPos.x = 0; avatarPos.y = 0; avatarPos.z = 1.65;
+      if (currentWorld) currentWorld.slide(avatarPos, 0.25);
+      if (avatarGroup) avatarGroup.position.set(avatarPos.x, 0, avatarPos.z);
+      status('已進入場景試玩！按 WASD 或方向鍵走動，試試撞桌子、腳踏車與木箱的真實碰撞體。');
+    } else {
+      focusTarget = [0, 0.5, 0];
+      status('已切回自由鏡頭檢視模式。');
+    }
+  });
+
   on('srReset', () => { focusTarget = [0, 0.5, 0]; status('回到全景：5 樣道具一次看'); });
   on('srSpin', (e) => { if (controls3d) controls3d.autoRotate = e.target.checked; }, 'change');
   on('srWire', (e) => { if (currentMaterial) currentMaterial.wireframe = e.target.checked; }, 'change');
@@ -291,6 +363,15 @@ export function renderSimReady(ctx) {
   refreshButtons();
   setCleanup(() => {
     disposed = true;
+    walkKeys.clear();
+    window.removeEventListener('keydown', onWalkKeyDown);
+    window.removeEventListener('keyup', onWalkKeyUp);
+    window.removeEventListener('blur', onWalkBlur);
+    if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
+    if (currentGroup) {
+      currentGroup.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+      currentGroup = null;
+    }
     if (renderer) { renderer.setAnimationLoop(null); renderer.dispose(); }
     if (controls3d) controls3d.dispose();
   });
@@ -303,6 +384,7 @@ export function renderSimReady(ctx) {
       if (disposed) return;
       loadKitFn = props.loadKit;
       placeFn = props.place;
+      collidersCtor = props.Colliders;
       const view = document.getElementById('srView');
       if (!view) return;
 
@@ -337,6 +419,30 @@ export function renderSimReady(ctx) {
       ground.receiveShadow = true;
       scene3d.add(ground);
 
+      // Stylized 3D Star Mech explorer avatar for walkthrough collider mode
+      avatarGroup = new THREE.Group();
+      const bodyMesh = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.18, 0.42, 6, 12),
+        new THREE.MeshStandardMaterial({ color: 0x64d8d1, roughness: 0.35, metalness: 0.3 })
+      );
+      bodyMesh.position.y = 0.42;
+      bodyMesh.castShadow = true;
+      const visorMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.10, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0x5ff5ff, emissive: 0x38bdf8, emissiveIntensity: 0.9 })
+      );
+      visorMesh.position.set(0, 0.56, 0.12);
+      const ringMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.22, 0.27, 24),
+        new THREE.MeshBasicMaterial({ color: 0xf7c948, side: THREE.DoubleSide })
+      );
+      ringMesh.rotation.x = -Math.PI / 2;
+      ringMesh.position.y = 0.01;
+      avatarGroup.add(bodyMesh, visorMesh, ringMesh);
+      avatarGroup.position.set(avatarPos.x, 0, avatarPos.z);
+      avatarGroup.visible = walkMode;
+      scene3d.add(avatarGroup);
+
       const resize = () => {
         const w = view.clientWidth || 640;
         const h = view.clientHeight || 400;
@@ -345,12 +451,46 @@ export function renderSimReady(ctx) {
         camera.updateProjectionMatrix();
       };
       resize();
-      new ResizeObserver(resize).observe(view);
+      resizeObs = new ResizeObserver(resize);
+      resizeObs.observe(view);
 
       await loadCurrent();
 
-      renderer.setAnimationLoop(() => {
-        if (focusTarget) {
+      let prevNow = performance.now();
+      const fwd = new THREE.Vector3();
+      const right = new THREE.Vector3();
+      renderer.setAnimationLoop((now) => {
+        const dt = Math.min(0.05, Math.max(0, (now - prevNow) / 1000));
+        prevNow = now;
+        if (walkMode && avatarGroup) {
+          const mvF = (walkKeys.has('w') || walkKeys.has('arrowup') ? 1 : 0) - (walkKeys.has('s') || walkKeys.has('arrowdown') ? 1 : 0);
+          const mvR = (walkKeys.has('d') || walkKeys.has('arrowright') ? 1 : 0) - (walkKeys.has('a') || walkKeys.has('arrowleft') ? 1 : 0);
+          if (mvF !== 0 || mvR !== 0) {
+            camera.getWorldDirection(fwd);
+            fwd.y = 0;
+            if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, -1);
+            fwd.normalize();
+            right.set(-fwd.z, 0, fwd.x);
+            const dx = fwd.x * mvF + right.x * mvR;
+            const dz = fwd.z * mvF + right.z * mvR;
+            const len = Math.hypot(dx, dz) || 1;
+            const spd = 2.1 * dt;
+            avatarPos.x += (dx / len) * spd;
+            avatarPos.z += (dz / len) * spd;
+            const rad = Math.hypot(avatarPos.x, avatarPos.z);
+            if (rad > 3.65) {
+              avatarPos.x *= 3.65 / rad;
+              avatarPos.z *= 3.65 / rad;
+            }
+            const hit = currentWorld ? currentWorld.slide(avatarPos, 0.24, 1.5, 0.15) : false;
+            avatarGroup.position.set(avatarPos.x, Math.abs(Math.sin(now * 0.012)) * 0.035, avatarPos.z);
+            avatarGroup.rotation.y = Math.atan2(dx, dz);
+            if (hit) status('💥 碰撞體生效！主角正沿著 SimReady 道具邊緣滑動（Colliders.slide）');
+          } else {
+            avatarGroup.position.y = 0;
+          }
+          controls3d.target.lerp(new THREE.Vector3(avatarPos.x, 0.55, avatarPos.z), 0.12);
+        } else if (focusTarget) {
           controls3d.target.lerp(new THREE.Vector3(...focusTarget), 0.08);
           if (controls3d.target.distanceTo(new THREE.Vector3(...focusTarget)) < 0.01) focusTarget = null;
         }

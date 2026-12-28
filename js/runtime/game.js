@@ -11,7 +11,7 @@
  *  - Lab 09 real Web Audio synthesized SFX on game events
  */
 import { createAudioPlayer } from '../core/audio-synth.js';
-import { interpol } from '../core/geometry.js';
+import { interpol, pose } from '../core/geometry.js';
 
 export function runGame(c, project, notify = () => {}, options = {}) {
   const g = c.getContext('2d');
@@ -477,6 +477,20 @@ export function runGame(c, project, notify = () => {}, options = {}) {
 
     if (project.image && img.complete && img.naturalWidth) {
       g.drawImage(img, -22, -26, 44, 44);
+    } else if (project.renderStyle === 'rig') {
+      // Articulated FK armor rig driven directly by Lab 02/03 joints & keyframes!
+      let rigPose;
+      if (hit > 0) {
+        rigPose = [12, -72, -32, 16, -16];
+      } else if (!p.ground) {
+        rigPose = [-6, -54, -18, -26, 22];
+      } else if (moving) {
+        rigPose = animPose;
+      } else {
+        const idleBase = (project.rig && project.rig.length === 5) ? project.rig : [0, -20, 15, 0, 0];
+        rigPose = [idleBase[0], idleBase[1] + Math.sin(t * 3) * 4, idleBase[2], idleBase[3], idleBase[4]];
+      }
+      pose(g, rigPose, project, false, 0, -3, 0.22, false);
     } else {
       const pSide = project.pixels && project.pixels.length === 1024 ? 32 : 16;
       const k = 42.4 / pSide;

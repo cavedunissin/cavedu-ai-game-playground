@@ -13,6 +13,7 @@ import { floodFill, validateWorldMap } from '../js/core/world-check.js';
 import { mapGen, interpol, geometry, encodeGLB } from '../js/core/geometry.js';
 import { renderSamples, encodeWAV } from '../js/core/audio-synth.js';
 import { W, H, LABS } from '../js/core/config.js';
+import { TOUR_STEPS } from '../js/core/tour.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -109,6 +110,15 @@ test('World Builder floodFill and reachability validator catch blocked/invalid m
   const okDark = validateWorldMap(dark, { gravity: 850, jump: 340, speed: 145 }, 1);
   assert.equal(okLight.ok, true, JSON.stringify(okLight));
   assert.equal(okDark.ok, true, JSON.stringify(okDark));
+  // Every generated crystal on staircase seeds must be 100% reachable (5/5) across 20 seeds
+  assert.equal(okLight.stats.reachableCoins, okLight.stats.coins, JSON.stringify(okLight));
+  assert.equal(okDark.stats.reachableCoins, okDark.stats.coins, JSON.stringify(okDark));
+  for (let s = 1; s <= 20; s++) {
+    const r0 = validateWorldMap(mapGen(s * 17, 0), { gravity: 850, jump: 340, speed: 145 }, 0);
+    const r1 = validateWorldMap(mapGen(s * 17 + 100, 1), { gravity: 850, jump: 340, speed: 145 }, 1);
+    assert.equal(r0.ok && r0.stats.reachableCoins === r0.stats.coins, true, `seed ${s} light`);
+    assert.equal(r1.ok && r1.stats.reachableCoins === r1.stats.coins, true, `seed ${s} dark`);
+  }
 
   // Missing portal error
   const noPortal = light.map((t) => (t === 3 ? 0 : t));
@@ -167,6 +177,16 @@ test('Audio PCM WAV encoder outputs valid 44.1 kHz mono RIFF WAVE header', () =>
   assert.equal(dv.getUint32(24, true), 44100);
   assert.equal(tag(36), 'data');
   assert.equal(dv.getUint32(40, true), samples.length * 2);
+});
+
+test('Auto-tour covers 10 steps including Lab 13 SimReady and renderStyle migrates cleanly', () => {
+  assert.equal(TOUR_STEPS.length, 10);
+  assert.ok(TOUR_STEPS.some((s) => s.lab === 12)); // Lab 13 SimReady
+  assert.equal(TOUR_STEPS[TOUR_STEPS.length - 1].lab, 11); // Finale on Lab 12 Composer
+  const sRig = migrateAndValidate({ ...defaults(), renderStyle: 'rig' });
+  assert.equal(sRig.renderStyle, 'rig');
+  const sFallback = migrateAndValidate({ ...defaults(), renderStyle: 'unknown' });
+  assert.equal(sFallback.renderStyle, 'pixel');
 });
 
 console.log(`\nALL ${passed} P0 CORE TESTS PASSED.`);

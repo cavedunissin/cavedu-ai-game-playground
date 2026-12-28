@@ -1,6 +1,6 @@
 import { esc, dl } from '../core/utils.js';
 import { createAudioPlayer, renderSamples, sampleWave } from '../core/audio-synth.js';
-import { interpol } from '../core/geometry.js';
+import { interpol, drawGear, detectArmorTheme, pose } from '../core/geometry.js';
 import { runGame } from './game.js';
 
 /**
@@ -23,6 +23,9 @@ export function exportStandaloneGame(state) {
     ${createAudioPlayer.toString()}
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     ${interpol.toString()}
+    ${drawGear.toString()}
+    ${detectArmorTheme.toString()}
+    ${pose.toString()}
     const runGame = ${runGame.toString()};
   `;
 
@@ -53,7 +56,7 @@ export function exportStandaloneGame(state) {
     <button id="restart">重新開始</button>
   </div>
   <p id="msg">A/D 移動 · W/Space 跳躍 · E 互動 · F 攻擊</p>
-  <small>Made with CAVEDU AI Game Development Lab v0.2</small>
+  <small>Made with CAVEDU AI Game Development Lab v0.3</small>
   <script>
     const project = ${data};
     ${runtimeSrc}

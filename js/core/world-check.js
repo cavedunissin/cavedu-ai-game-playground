@@ -103,9 +103,9 @@ export function validateWorldMap(map, physics = { gravity: 850, jump: 340, speed
       }
     }
 
-    // Jump arcs within conservative envelope
+    // Jump arcs within conservative envelope (upward, level, or downward across gaps)
     for (let dx = -maxJumpTilesX; dx <= maxJumpTilesX; dx++) {
-      for (let dy = -maxJumpTilesY; dy <= 0; dy++) {
+      for (let dy = -maxJumpTilesY; dy <= 3; dy++) {
         if (dx === 0 && dy === 0) continue;
         const nx = cx + dx;
         const ny = cy + dy;

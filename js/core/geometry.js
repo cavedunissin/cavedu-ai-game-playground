@@ -324,16 +324,22 @@ export function mapGen(seed, side = 0) {
   for (let j = 10; j < H; j++) {
     for (let i = 0; i < W; i++) m[j * W + i] = 1;
   }
-  for (let i = 4; i < 17; i += 4) {
-    const y = 6 + Math.floor(rand() * 3);
+  // Staircase-constrained platforms: max 1 tile rise per step across 2-tile gap
+  // so every generated crystal & portal is effortlessly reachable in real jump kinematics.
+  let prevBlockY = 9;
+  for (let i = 3; i <= 15; i += 4) {
+    const minY = Math.max(6, prevBlockY - 1);
+    const maxY = Math.min(8, prevBlockY + 1);
+    const y = minY + Math.floor(rand() * (maxY - minY + 1));
     for (let k = i; k < i + 2; k++) m[y * W + k] = 1;
     m[(y - 1) * W + i] = 2;
+    prevBlockY = y;
   }
   m[9 * W + 17] = 3;
   m[9 * W + 9] = 2;
   if (side) {
     m[9 * W + 5] = 4;
-    m[9 * W + 14] = 4;
+    m[9 * W + 13] = 4;
   }
   return m;
 }
@@ -409,7 +415,7 @@ export function drawGear(g, w, shield, x, y, k = 1) {
   g.restore();
 }
 
-function detectArmorTheme(pixels) {
+export function detectArmorTheme(pixels) {
   const nonEmpty = (pixels || []).filter(Boolean);
   if (nonEmpty.includes('#dc2626') && nonEmpty.includes('#eab308')) {
     return {

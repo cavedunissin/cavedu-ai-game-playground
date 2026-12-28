@@ -13,6 +13,10 @@ export function renderComposer(ctx) {
     <label>遊戲名稱 <input id="title" value="${esc(state.name)}"></label>
     <label>NPC 任務文字 <textarea id="quest" rows="2">${esc(state.quest)}</textarea></label>
     <div class="row">
+      <button type="button" id="stylePixel" class="${state.renderStyle !== 'rig' ? 'active' : ''}">32×32 像素主角</button>
+      <button type="button" id="styleRig" class="${state.renderStyle === 'rig' ? 'active' : ''}">可動骨架裝甲</button>
+    </div>
+    <div class="row">
       <label class="check-row"><input type="checkbox" id="sfxToggle" checked><span>音效</span></label>
       <label class="check-row"><input type="checkbox" id="hbToggle"><span>Hitbox</span></label>
     </div>
@@ -49,6 +53,20 @@ export function renderComposer(ctx) {
     const gm = getGame();
     if (gm) gm.setShowHitbox(e.target.checked);
   }, 'change');
+  on('stylePixel', () => {
+    state.renderStyle = 'pixel';
+    persist();
+    document.getElementById('stylePixel')?.classList.add('active');
+    document.getElementById('styleRig')?.classList.remove('active');
+    status('已切換為 32×32 像素主角模式（匯出遊戲亦同步）。');
+  });
+  on('styleRig', () => {
+    state.renderStyle = 'rig';
+    persist();
+    document.getElementById('styleRig')?.classList.add('active');
+    document.getElementById('stylePixel')?.classList.remove('active');
+    status('已切換為可動骨架裝甲模式：直接驅動 Lab 02/03 的四肢關鍵影格！');
+  });
   on('sfxToggle', (e) => {
     const enabled = e.target.checked;
     const hb = document.getElementById('hbToggle')?.checked || false;

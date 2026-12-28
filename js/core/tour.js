@@ -2,23 +2,26 @@ import { esc } from './utils.js';
 
 /**
  * Real interactive "One-Click Full Workflow" Auto-Tour (js/core/tour.js)
- * Drives the actual live Labs via setLab() + real UI clicks — zero fake videos.
+ * - Drives the actual live Labs via setLab() + real UI actions — zero fake videos.
+ * - Snapshots user's state BEFORE starting so a single click on「↩ 還原原本作品」
+ *   restores 100% of their original pixels, portrait, rig, frames, and map.
+ * - Avoids double setLab() flicker via beforeMount().
  */
 export const TOUR_STEPS = [
   {
     lab: 0,
     title: '01 角色設計',
-    caption: '先換上 32×32「黃金聖衣」，羽翼頭冠、緋紅披風與多階光影立刻就位！',
-    ms: 2500,
-    run: (ctx) => {
+    caption: '先換上 32×32「黃金聖衣」，羽翼頭冠、緋紅披風與多階光影立刻就位！（隨時可還原原作品）',
+    ms: 2400,
+    beforeMount: (ctx) => {
       ctx.state.pixels = ctx.pixelTemplate(1, '#f7c948', 32);
       ctx.state.image = '';
-      ctx.persist();
-      window.dispatchEvent(new CustomEvent('cavedu:character-changed'));
+    },
+    run: () => {
       const cv = document.querySelector('#cv');
       if (cv) {
         cv.classList.add('game-fun-aura-gold');
-        setTimeout(() => cv.classList.remove('game-fun-aura-gold'), 2200);
+        setTimeout(() => cv.classList.remove('game-fun-aura-gold'), 2100);
       }
     }
   },
@@ -27,17 +30,16 @@ export const TOUR_STEPS = [
     title: '02 骨架綁定',
     caption: '套用分層裝甲 FK 骨架：調整肩膀與手肘，子骨骼會跟著父骨骼連動！',
     ms: 2200,
-    run: (ctx) => {
+    beforeMount: (ctx) => {
       ctx.state.rig = [6, 36, -42, -16, 16];
-      ctx.persist();
-      ctx.setLab(1);
-    }
+    },
+    run: () => {}
   },
   {
     lab: 2,
     title: '03 動作生成',
     caption: '套用「攻擊」關鍵影格，觀察系統如何用線性插值補出流暢揮擊！',
-    ms: 2400,
+    ms: 2300,
     run: () => {
       const btn = document.getElementById('attack');
       if (btn) btn.click();
@@ -46,20 +48,22 @@ export const TOUR_STEPS = [
   {
     lab: 3,
     title: '04 裝備生成',
-    caption: '裝備「星光劍＋護盾」，攻防數值與手部掛點同步更新到遊戲中。',
+    caption: '在試射場裝備「星光劍＋護盾」並試射一發，攻防與射程直接與遊戲共用。',
     ms: 2200,
     run: () => {
       const w = document.getElementById('weapon');
       const s = document.getElementById('shield');
+      const fire = document.getElementById('fire');
       if (w) { w.value = 'sword'; w.dispatchEvent(new Event('change', { bubbles: true })); }
       if (s && !s.checked) { s.checked = true; s.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (fire) fire.click();
     }
   },
   {
     lab: 4,
     title: '05 場景生成',
-    caption: '切換到「闇之世界」20×12 地圖，右下角會即時檢查跳躍可達性！',
-    ms: 2300,
+    caption: '切換到「闇之世界」20×12 地圖，階梯式生成確保星晶與傳送門全數可達！',
+    ms: 2200,
     run: () => {
       const dark = document.getElementById('dark');
       if (dark) dark.click();
@@ -68,8 +72,8 @@ export const TOUR_STEPS = [
   {
     lab: 6,
     title: '07 智慧 NPC',
-    caption: '向規則式守衛接下任務（共用同一份任務狀態，非 LLM 不會亂宣告通關）。',
-    ms: 2200,
+    caption: '向規則式守衛接下任務（共用同一份任務契約，非 LLM 不會亂宣告通關）。',
+    ms: 2100,
     run: () => {
       const ask = document.getElementById('ask');
       if (ask) ask.click();
@@ -78,8 +82,8 @@ export const TOUR_STEPS = [
   {
     lab: 7,
     title: '08 遊戲特效',
-    caption: '發射粒子爆發！這些顏色與重力設定會真的套用到遊戲裡。',
-    ms: 2000,
+    caption: '發射粒子爆發！這些顏色與重力設定會真的套用到遊戲事件裡。',
+    ms: 1900,
     run: () => {
       const burst = document.getElementById('burst');
       if (burst) burst.click();
@@ -89,17 +93,27 @@ export const TOUR_STEPS = [
     lab: 9,
     title: '10 3D 資產',
     caption: '切換 3D 表情混合器（相容 Google GNM 預生成格式）展現「開心」表情！',
-    ms: 2300,
+    ms: 2100,
     run: () => {
       const happy = document.getElementById('preHappy');
       if (happy) happy.click();
     }
   },
   {
+    lab: 12,
+    title: '13 中文點菜搬道具',
+    caption: '用中文從 NVIDIA SimReady 搬來減面 3D 道具組場景，還可切「走進場景」碰撞試玩！',
+    ms: 2600,
+    run: () => {}
+  },
+  {
     lab: 11,
     title: '12 遊戲組裝',
-    caption: '🎉 全部串好了！你的黃金聖衣主角已全副武裝站好，現在按 A/D 移動、W 跳躍、F 攻擊！',
-    ms: 0, // stay here until user closes
+    caption: '🎉 全部串好了！可切換「32×32 像素」或「可動骨架裝甲」，按 A/D 移動、W 跳躍、F 攻擊！',
+    ms: 0,
+    beforeMount: (ctx) => {
+      ctx.state.renderStyle = 'rig';
+    },
     run: () => {}
   }
 ];
@@ -110,6 +124,7 @@ let active = false;
 let stepIdx = 0;
 let paused = false;
 let currentCtx = null;
+let snapshotJson = null;
 
 function ensureBar() {
   if (bar && bar.isConnected) return bar;
@@ -119,6 +134,23 @@ function ensureBar() {
   bar.setAttribute('aria-label', '完整流程導覽列');
   document.body.appendChild(bar);
   return bar;
+}
+
+function restoreSnapshot() {
+  if (!snapshotJson || !currentCtx) return;
+  try {
+    const prev = JSON.parse(snapshotJson);
+    Object.keys(currentCtx.state).forEach((k) => delete currentCtx.state[k]);
+    Object.assign(currentCtx.state, prev);
+    currentCtx.persist();
+    const targetLab = currentCtx.getCurrentLab ? currentCtx.getCurrentLab() : 0;
+    stopTour();
+    currentCtx.setLab(targetLab);
+    const st = document.getElementById('status');
+    if (st) st.textContent = '已完整還原導覽前的角色與專案設定！';
+  } catch {
+    stopTour();
+  }
 }
 
 function renderBar() {
@@ -137,23 +169,28 @@ function renderBar() {
       <div class="tour-actions">
         <button type="button" id="tourPrev" ${stepIdx === 0 ? 'disabled' : ''} aria-label="上一步">◀</button>
         ${isLast
-          ? '<button type="button" id="tourReplay" class="primary">再看一次</button>'
+          ? '<button type="button" id="tourReplay">再看一次</button>'
           : `<button type="button" id="tourPause">${paused ? '繼續' : '暫停'}</button>`}
         <button type="button" id="tourNext" ${isLast ? 'disabled' : ''} aria-label="下一步">▶</button>
-        <button type="button" id="tourClose">結束</button>
+        ${snapshotJson ? '<button type="button" id="tourRestore" title="還原導覽前畫好的角色與設定">↩ 還原原作品</button>' : ''}
+        <button type="button" id="tourClose" class="${isLast ? 'primary' : ''}">${isLast ? '留下示範開玩' : '結束'}</button>
       </div>
     </div>
   `;
   el.querySelector('#tourPrev')?.addEventListener('click', () => go(stepIdx - 1));
   el.querySelector('#tourNext')?.addEventListener('click', () => go(stepIdx + 1));
   el.querySelector('#tourReplay')?.addEventListener('click', () => go(0));
+  el.querySelector('#tourRestore')?.addEventListener('click', restoreSnapshot);
   el.querySelector('#tourPause')?.addEventListener('click', () => {
     paused = !paused;
     clearTimeout(timer);
     if (!paused && TOUR_STEPS[stepIdx].ms > 0) scheduleNext();
     renderBar();
   });
-  el.querySelector('#tourClose')?.addEventListener('click', stopTour);
+  el.querySelector('#tourClose')?.addEventListener('click', () => {
+    snapshotJson = null;
+    stopTour();
+  });
 }
 
 function scheduleNext() {
@@ -170,8 +207,10 @@ function go(index) {
   clearTimeout(timer);
   stepIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, index));
   const step = TOUR_STEPS[stepIdx];
+  try {
+    if (step.beforeMount) step.beforeMount(currentCtx);
+  } catch {}
   currentCtx.setLab(step.lab);
-  // Wait a frame so DOM controls of the target lab are mounted
   setTimeout(() => {
     if (!active) return;
     try { step.run(currentCtx); } catch {}
@@ -186,10 +225,16 @@ function go(index) {
 
 function onKeyDown(e) {
   if (!active) return;
-  if (e.key === 'Escape') stopTour();
+  if (e.key === 'Escape') {
+    snapshotJson = null;
+    stopTour();
+  }
 }
 
 export function startTour(ctx) {
+  if (!active) {
+    try { snapshotJson = JSON.stringify(ctx.state); } catch { snapshotJson = null; }
+  }
   currentCtx = ctx;
   active = true;
   paused = false;

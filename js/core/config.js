@@ -2,7 +2,7 @@ export const W = 20;
 export const H = 12;
 export const TILE_SIZE = 32;
 export const MAP_OFFSET_Y = 8;
-export const PIXEL_SIDE = 16;
+export const PIXEL_SIDE = 32;
 export const STORAGE_KEY = 'cavedu-game-v2';
 export const LEGACY_STORAGE_KEY = 'cavedu-game-v1';
 export const MAX_IMPORT_BYTES = 15 * 1024 * 1024;
@@ -27,9 +27,9 @@ export const LABS = [
     titleEn: 'Character Studio',
     subtitle: '程序式角色、像素畫、立繪匯入與資產登錄',
     modeLabel: '程序式／本地資產',
-    tech: '16×16 像素矩陣、色盤、DataURL 與統一 Asset Registry（IndexedDB）。',
-    task: '改變配色或繪製新裝甲，匯入立繪後會登錄至資產庫，並可交給 Asset Studio 進階拆圖。',
-    principle: '像素畫是離散色碼陣列（256 格）；匯入立繪則縮放至 256×256 PNG，透過 stable ID 與遊戲 runtime 共用。',
+    tech: '32×32 高精細像素矩陣（相容 16×16 復古切換）、色盤、DataURL 與統一 Asset Registry（IndexedDB）。',
+    task: '切換星界機甲／黃金聖衣／鋼鐵戰甲或手繪裝甲，匯入立繪後會登錄至資產庫，並可交給 Asset Studio 進階拆圖。',
+    principle: '像素畫是離散色碼陣列（預設 1,024 格，向下相容 256 格）；匯入立繪則縮放至 256×256 PNG，透過 stable ID 與遊戲 runtime 共用。',
     limit: '此版不含文字生圖 API，僅提供外部 AI 提示詞模板與本地繪製／匯入。',
     refs: [
       { label: 'Asset Studio v0.2（進階拆圖）', href: 'asset-studio.html' }
@@ -167,8 +167,8 @@ export const LABS = [
     titleEn: 'Game Composer',
     subtitle: '雙世界、動畫、裝備、VFX、音效與任務完整整合',
     modeLabel: '完整 Runtime',
-    tech: '跨 Lab 資料契約、固定步長遊戲迴圈、事件驅動 VFX/音效與獨立 HTML 序列化匯出。',
-    task: '試玩並通關「星界雙城」：收集 2 枚星晶 → 進傳送門 → 擊敗闇世界敵人 → 回起點按 E 回報。',
+    tech: '跨 Lab 資料契約、固定步長遊戲迴圈、32×32 像素／可動骨架雙渲染切換、事件驅動 VFX/音效與獨立 HTML 序列化匯出。',
+    task: '切換「32×32 像素主角」與「可動骨架裝甲」並通關「星界雙城」：收集 2 枚星晶 → 進傳送門 → 擊敗闇世界敵人 → 回起點按 E 回報。',
     principle: 'Composer 直接呼叫與「匯出可玩 HTML 遊戲」相同的 runtime 核心，確保編輯器與獨立檔行為一致。',
     limit: '3D GLB 模型尚未進入 2D runtime；匯出的單檔為純 Canvas + Web Audio 零相依 HTML。',
     refs: []
@@ -179,8 +179,8 @@ export const LABS = [
     titleEn: 'SimReady Prop Kit',
     subtitle: '用中文點菜，AI 去 NVIDIA SimReady 素材庫搬道具組場景',
     modeLabel: '真實素材管線',
-    tech: 'NVIDIA SimReady 免費素材庫（3,285 樣）中文搜尋、縮圖挑選、減面合併成 glTF、KTX2 貼圖壓縮，three.js 即時渲染。',
-    task: '點中文關鍵字（椅子、桌子、木箱、蘋果、腳踏車），看 AI 搬回來的道具、面數變化，拖曳轉動場景、開線框模式看三角面。',
+    tech: 'NVIDIA SimReady 免費素材庫（3,285 樣）中文搜尋、縮圖挑選、減面合併成 glTF、KTX2 貼圖壓縮、圓柱／多邊形碰撞體滑動（Colliders.slide），three.js 即時渲染。',
+    task: '點中文關鍵字看面數變化，或按「🚶 走進場景碰撞試玩」用 WASD 走進房間親自撞桌子、腳踏車與木箱的真實碰撞體！',
     principle: '原廠道具面數很高（腳踏車 480,183 面），遊戲用不起；減面（decimation）保留外形把面數砍到 0.8%，貼圖合併成一張再用 KTX2 壓縮，顯卡記憶體 788 MB → 16 MB，整套 5 樣道具只要約 1.2 MB。',
     limit: '素材庫沒有人物、動物和整棟建築；three.js 走 CDN 需要網路。素材為 CC BY 4.0，使用要標出處並註明有修改（授權文字在操作面板）。',
     refs: [

@@ -241,7 +241,7 @@ on('modeToggle', () => {
 });
 
 on('startTourBtn', () => {
-  startTour({ state, persist, setLab, pixelTemplate });
+  startTour({ state, persist, setLab, pixelTemplate, getCurrentLab: () => currentLab });
 });
 
 on('save', saveProject);
@@ -299,4 +299,5 @@ window.__CAVEDU_LAB__ = {
 
 updateAiButton();
 updateModeButton();
-setLab(0);
+const initLabParam = Number(new URLSearchParams(window.location.search).get('lab'));
+setLab(Number.isInteger(initLabParam) && initLabParam >= 1 && initLabParam <= LABS.length ? initLabParam - 1 : 0);
