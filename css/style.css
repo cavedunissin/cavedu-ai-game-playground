@@ -490,3 +490,65 @@ video { max-width: 100%; width: 100%; border-radius: 6px; }
 .tour-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .tour-actions button { padding: 6px 11px; font-size: 12px; }
 .tour-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ===== CAVEDU unified lab layout v1 (2026-12-29, benchmark: Physical vla.html) =====
+   AI Game adaptation (single-page app): site-nav + header 34px single rows,
+   hero compressed to a strip (tour CTA kept), lab menu = single-row scroll
+   tabs above workspace, workhead single line, learn cards stay after lab.
+   CSS-only: no DOM/JS change, tour + lab switching untouched. Accent kept. */
+@media (min-width: 641px) {
+  .site-nav { height: 34px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; align-items: center; scrollbar-width: none; }
+  .site-nav a { padding: 3px 10px; font-size: 12px; white-space: nowrap; flex: none; }
+  header { height: 34px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  header > div:first-child { display: contents; }
+  header .brand { font-size: 11px; white-space: nowrap; flex: none; }
+  header h1 { font-size: 15px; white-space: nowrap; flex: none; }
+  header small { display: none; }
+  header .row { flex-wrap: nowrap; flex: none; }
+  header .row button { padding: 4px 10px; font-size: 11.5px; max-height: 28px; white-space: nowrap; }
+
+  .hero { max-width: 1420px; padding: 8px 18px 4px; gap: 16px; flex-wrap: nowrap; }
+  .hero > div:first-child { flex: 1 1 auto; min-width: 0; }
+  .hero .badge { display: none; }
+  .hero h2 { font-size: 20px; letter-spacing: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero h2 br { display: none; }
+  .hero p { font-size: 12px; line-height: 1.4; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-steps { margin-top: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .hero-steps li { padding: 2px 9px 2px 4px; font-size: 11.5px; white-space: nowrap; flex: none; }
+  .hero-steps b { width: 16px; height: 16px; font-size: 10.5px; }
+  .hero-cta { margin-top: 6px; flex-wrap: nowrap; }
+  .tour-cta { padding: 6px 14px; font-size: 13px; white-space: nowrap; flex: none; }
+  .hero-cta .muted { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-shot { flex: 0 0 180px; min-width: 0; }
+  .hero-shot figcaption { display: none; }
+
+  .shell { max-width: 1420px; padding: 6px 18px 24px; gap: 8px; }
+  .workspace { padding: 10px 14px 14px; }
+  .workhead { flex-wrap: nowrap; align-items: baseline; max-height: 30px; margin-bottom: 6px; overflow: hidden; }
+  .workhead > div { display: contents; }
+  .workhead .badge { display: none; }
+  .workhead h2 { font-size: 18px; margin: 0; white-space: nowrap; flex: none; }
+  .workhead p { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .workhead .chip { flex: none; }
+  #work .game-fun-egg-row { margin: 2px 0 6px; }
+  #work .game-fun-egg-btn { padding: 3px 10px; font-size: 11.5px; }
+  .workgrid { gap: 12px; }
+  .panelhead { padding: 6px 12px; }
+  .status { min-height: 28px; padding: 5px 12px; }
+  .controls { padding: 12px; gap: 9px; }
+  .learn { margin-top: 12px; }
+}
+@media (min-width: 851px) {
+  .shell { grid-template-columns: 1fr; }
+  aside { position: static; padding: 6px 8px; }
+  aside h3 { display: none; }
+  .nav { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+  .nav button { flex: none; grid-template-columns: auto auto; gap: 5px; padding: 4px 10px; border: 1px solid var(--line); white-space: nowrap; }
+  .nav span { font-size: 12px; }
+  .nav small { display: none; }
+  aside .note { padding: 3px 4px 0; font-size: 11px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 640px) {
+  .site-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .site-nav a { white-space: nowrap; flex: none; }
+}
