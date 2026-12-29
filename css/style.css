@@ -628,3 +628,44 @@ video { max-width: 100%; width: 100%; border-radius: 6px; }
 @media (min-width: 1100px) {
   .workgrid { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); }
 }
+
+/* Unified layout v1.3 (2026-12-29 structural fix): Lab 01 Prompt area
+   moved out of the controls column into a wide horizontal strip under
+   the stage (textarea + optimize button + provenance in one row).
+   Controls column loses ~110px; strip uses the dead space under the
+   stage. Other labs leave #promptbar empty and it collapses. */
+.promptbar:empty { display: none; }
+.promptbar {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--line);
+}
+.promptbar .prompt-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.promptbar textarea {
+  height: 46px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.promptbar .prompt-actions {
+  flex: 0 0 216px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.promptbar .prompt-actions button { padding: 6px 10px; font-size: 12.5px; white-space: nowrap; }
+.promptbar .provenance { padding: 4px 8px; line-height: 1.35; }
+@media (max-width: 640px) {
+  .promptbar { flex-direction: column; }
+  .promptbar .prompt-actions { flex: none; }
+}

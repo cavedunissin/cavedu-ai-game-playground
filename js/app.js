@@ -87,6 +87,15 @@ function controls(html) {
   if (el) el.innerHTML = html;
 }
 
+// Wide horizontal strip under the stage (inside the stage panel).
+// Labs with a long prompt area (Lab 01) put it here instead of stacking
+// it at the bottom of the controls column, so the first screen fits.
+// Empty for labs that don't use it; CSS hides :empty.
+function promptbar(html) {
+  const el = $('#promptbar');
+  if (el) el.innerHTML = html;
+}
+
 function mountGame(options = {}) {
   if (activeGame) {
     activeGame.stop();
@@ -141,6 +150,7 @@ function setLab(index) {
         <div class="panelhead">INTERACTIVE VIEW <span>LIVE</span></div>
         <div class="stage" id="stage">${canvasHtml(640, 400, meta.titleZh + '互動畫布')}</div>
         <div class="status" id="status" role="status" aria-live="polite">操作控制面板開始實驗。</div>
+        <div class="promptbar" id="promptbar"></div>
       </div>
       <div class="panel">
         <div class="panelhead">PARAMETERS / 操作</div>
@@ -166,6 +176,7 @@ function setLab(index) {
     persist,
     status,
     controls,
+    promptbar,
     setLab,
     startLoop,
     setCleanup,

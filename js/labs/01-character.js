@@ -4,7 +4,7 @@ import { registerAsset, putAssetBlob } from '../core/assets.js';
 import { generateImage } from '../core/providers.js';
 
 export function renderCharacter(ctx) {
-  const { state, persist, status, controls } = ctx;
+  const { state, persist, status, controls, promptbar } = ctx;
   const c = $('#cv');
   const g = setupHiDPI(c, 640, 400);
   let ink = '#64d8d1';
@@ -34,12 +34,19 @@ export function renderCharacter(ctx) {
     <button id="export" class="primary">匯出角色 PNG</button>
     <div class="divider"></div>
     <a class="btn-link" href="asset-studio.html" target="_blank" rel="noopener">送往 Asset Studio v0.2 拆圖 ↗</a>
-    <label>生圖提示詞（複製至外部 AI 或呼叫遠端 Provider）
-      <textarea id="prompt" rows="3">全身正面 2D 遊戲角色，${esc(state.name)}，四肢分開，透明背景，無文字，清晰輪廓，適合骨架綁定。</textarea>
-    </label>
-    <button id="aiGenChar">優化提示詞 / 呼叫 Provider</button>
-    <div id="charProv" class="provenance">模式：<strong>procedural</strong>（零下載本地提示詞模板）</div>
     <small id="assetCount">資產庫：${(state.assetsMeta || []).length} 筆登錄。未設定遠端 API 時不會在瀏覽器下載生圖模型。</small>
+  `);
+
+  // Prompt area lives in the wide strip under the stage, not at the
+  // bottom of the controls column (first-screen fit, 2026-12-29).
+  promptbar(`
+    <label class="prompt-label">生圖提示詞（複製至外部 AI 或呼叫遠端 Provider）
+      <textarea id="prompt" rows="2">全身正面 2D 遊戲角色，${esc(state.name)}，四肢分開，透明背景，無文字，清晰輪廓，適合骨架綁定。</textarea>
+    </label>
+    <div class="prompt-actions">
+      <button id="aiGenChar">優化提示詞 / 呼叫 Provider</button>
+      <div id="charProv" class="provenance">模式：<strong>procedural</strong>（零下載本地提示詞模板）</div>
+    </div>
   `);
 
   const getSide = () => (state.pixels.length === 1024 ? 32 : 16);
