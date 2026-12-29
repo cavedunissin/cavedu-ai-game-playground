@@ -552,3 +552,39 @@ video { max-width: 100%; width: 100%; border-radius: 6px; }
   .site-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .site-nav a { white-space: nowrap; flex: none; }
 }
+
+/* Unified layout v1.1 (2026-12-29 spot-check fix): homepage first screen was
+   cutting controls + Prompt at 1920x959. Hero becomes a single strip row
+   (title + tour CTA + small shot; steps/paragraph hidden, labs are in tabs),
+   stage canvas capped by viewport height, controls go two-column on wide
+   screens so the full control column incl. Prompt fits one screen. */
+@media (min-width: 641px) {
+  .hero { padding: 6px 18px 2px; align-items: center; }
+  .hero > div:first-child { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .hero h2 { font-size: 18px; flex: none; }
+  .hero p, .hero-steps { display: none; }
+  .hero-cta { margin-top: 0; flex: 1 1 auto; min-width: 0; }
+  .hero-shot { flex-basis: 128px; }
+  aside .note { display: none; }
+  .stage { min-height: 0; }
+  .stage canvas {
+    width: min(100%, 806px, calc((100dvh - 400px) * 1.6));
+    height: auto;
+    margin: 0 auto;
+  }
+  .controls { gap: 7px; padding: 10px 12px; }
+  .controls button, .controls select,
+  .controls input:not([type=range]):not([type=color]):not([type=checkbox]),
+  .controls textarea { padding: 5px 9px; font-size: 12.5px; }
+  .controls textarea { height: 52px; }
+  .controls label { gap: 2px; }
+  input[type=color] { height: 26px; }
+}
+@media (min-width: 1100px) {
+  .controls { grid-template-columns: 1fr 1fr; }
+  .controls > h3, .controls > label, .controls > .divider,
+  .controls > .validation-box, .controls > .provenance,
+  .controls > small, .controls > .chip-grid, .controls > .tiles {
+    grid-column: 1 / -1;
+  }
+}
