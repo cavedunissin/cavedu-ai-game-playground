@@ -588,3 +588,43 @@ video { max-width: 100%; width: 100%; border-radius: 6px; }
     grid-column: 1 / -1;
   }
 }
+
+/* Unified layout v1.2 (2026-12-29 retest fix): Lab 01 Prompt textarea bottom
+   + copy/provider button still cut at 1920x959 (Lab 12/13 passed). Compress
+   further: shorter hero/tabs/workhead, canvas cap dvh-500, wider controls
+   column so button rows wrap less, tighter controls, shorter textarea. */
+@media (min-width: 641px) {
+  .hero { padding: 4px 18px 0; }
+  .hero h2 { font-size: 16px; }
+  .tour-cta { padding: 5px 12px; font-size: 12.5px; }
+  .hero-shot { flex-basis: 96px; }
+  .shell { padding-top: 4px; gap: 6px; }
+  .workspace { padding: 8px 12px 10px; }
+  .workhead { max-height: 26px; margin-bottom: 4px; }
+  .workhead h2 { font-size: 16px; }
+  #work .game-fun-egg-row { margin: 0 0 4px; }
+  #work .game-fun-egg-btn { padding: 2px 9px; font-size: 11px; }
+  .panelhead { padding: 4px 12px; }
+  .status { min-height: 24px; padding: 4px 12px; }
+  .stage canvas { width: min(100%, 760px, calc((100dvh - 500px) * 1.6)); }
+  .controls { gap: 5px; padding: 8px 10px; }
+  .controls h3 { font-size: 13px; margin: 0; }
+  .controls button, .controls select,
+  .controls input:not([type=range]):not([type=color]):not([type=checkbox]),
+  .controls textarea { padding: 4px 8px; font-size: 12px; }
+  .controls .row { gap: 5px; }
+  .controls label { font-size: 11.5px; gap: 1px; }
+  .controls textarea { height: 38px; }
+  .controls .divider { margin: 0; }
+  .controls .btn-link { padding: 4px 8px; font-size: 12px; }
+  .controls .provenance { padding: 4px 8px; line-height: 1.35; }
+  .controls small { font-size: 11px; line-height: 1.35; }
+  input[type=color] { height: 22px; }
+}
+@media (min-width: 851px) {
+  aside { padding: 4px 8px; }
+  .nav button { padding: 3px 9px; }
+}
+@media (min-width: 1100px) {
+  .workgrid { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); }
+}
