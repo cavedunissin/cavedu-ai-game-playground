@@ -76,10 +76,10 @@ test('探索提示：滿 10 個不同 lab 才提示，且只提示一次、已�
 
 test('共用載入點：app.js import konami 並在 setLab 回報，asset-studio 載入同一模組', () => {
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
-  assert.ok(app.includes("from './konami.js'"), 'app.js 應 import konami.js');
+  assert.ok(/from '\.\/konami\.js(\?v=[^']*)?'/.test(app), 'app.js 應 import konami.js');
   assert.ok(app.includes('trackLabVisit(meta.id)'), 'setLab 應回報探索');
   const studio = fs.readFileSync(path.join(ROOT, 'asset-studio.html'), 'utf8');
-  assert.ok(studio.includes('<script type="module" src="./js/konami.js"></script>'),
+  assert.ok(/<script type="module" src="\.\/js\/konami\.js(\?v=[^"]*)?"><\/script>/.test(studio),
     'asset-studio.html 應載入同一模組');
   const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.ok(!index.includes('konami'), 'index.html 不需逐頁貼碼，經 app.js 載入');

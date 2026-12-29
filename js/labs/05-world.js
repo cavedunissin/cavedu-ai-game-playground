@@ -1,7 +1,7 @@
-import { $, on, dl, base, point, setupHiDPI } from '../core/utils.js';
-import { W, H, TILE_SIZE, MAP_OFFSET_Y, tileNames } from '../core/config.js';
-import { mapGen, tileDraw } from '../core/geometry.js';
-import { floodFill, validateWorldMap } from '../core/world-check.js';
+import { $, on, dl, base, point, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { W, H, TILE_SIZE, MAP_OFFSET_Y, tileNames } from '../core/config.js?v=20261229-u5';
+import { mapGen, tileDraw } from '../core/geometry.js?v=20261229-u5';
+import { floodFill, validateWorldMap } from '../core/world-check.js?v=20261229-u5';
 
 export function renderWorld(ctx) {
   const { state, persist, status, controls, setLab } = ctx;

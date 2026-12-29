@@ -1,7 +1,7 @@
-import { $, esc, on, dl, png, base, pixelDraw, imageFor, drawChar, point, setupHiDPI } from '../core/utils.js';
-import { pixelTemplate, resizePixels } from '../core/geometry.js';
-import { registerAsset, putAssetBlob } from '../core/assets.js';
-import { generateImage } from '../core/providers.js';
+import { $, esc, on, dl, png, base, pixelDraw, imageFor, drawChar, point, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { pixelTemplate, resizePixels } from '../core/geometry.js?v=20261229-u5';
+import { registerAsset, putAssetBlob } from '../core/assets.js?v=20261229-u5';
+import { generateImage } from '../core/providers.js?v=20261229-u5';
 
 export function renderCharacter(ctx) {
   const { state, persist, status, controls, promptbar } = ctx;

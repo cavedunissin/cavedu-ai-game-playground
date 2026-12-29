@@ -1,6 +1,6 @@
-import { SCHEMA_VERSION, STORAGE_KEY, LEGACY_STORAGE_KEY, MAX_IMPORT_BYTES, weapons } from './config.js';
-import { pixelTemplate, mapGen } from './geometry.js';
-import { clamp } from './utils.js';
+import { SCHEMA_VERSION, STORAGE_KEY, LEGACY_STORAGE_KEY, MAX_IMPORT_BYTES, weapons } from './config.js?v=20261229-u5';
+import { pixelTemplate, mapGen } from './geometry.js?v=20261229-u5';
+import { clamp } from './utils.js?v=20261229-u5';
 
 export function defaults() {
   return {

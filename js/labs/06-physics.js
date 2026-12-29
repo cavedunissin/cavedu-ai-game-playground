@@ -1,4 +1,4 @@
-import { $, on, slider, bindRange } from '../core/utils.js';
+import { $, on, slider, bindRange } from '../core/utils.js?v=20261229-u5';
 
 export function gameKeysHtml() {
   return `

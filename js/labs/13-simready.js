@@ -1,4 +1,4 @@
-import { on } from '../core/utils.js';
+import { on } from '../core/utils.js?v=20261229-u5';
 
 /* Lab 13：用中文點菜，AI 去 NVIDIA SimReady 素材庫搬道具。
    5 組預設 prompt 場景（復古角落／辦公室／市場攤位／廚房／車庫），
@@ -380,7 +380,7 @@ export function renderSimReady(ctx) {
     try {
       const THREE = await import('three');
       const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
-      const props = await import('../../assets/simready/props.js');
+      const props = await import('../../assets/simready/props.js?v=20261229-u5');
       if (disposed) return;
       loadKitFn = props.loadKit;
       placeFn = props.place;

@@ -1,32 +1,32 @@
-import { LABS, MAX_IMPORT_BYTES } from './core/config.js';
-import { $, esc, dl, on, canvasHtml } from './core/utils.js';
-import { defaults, loadInitialState, saveState, migrateAndValidate } from './core/state.js';
-import { isAssetStudioV1, importFromAssetStudio } from './core/adapter.js';
+import { LABS, MAX_IMPORT_BYTES } from './core/config.js?v=20261229-u5';
+import { $, esc, dl, on, canvasHtml } from './core/utils.js?v=20261229-u5';
+import { defaults, loadInitialState, saveState, migrateAndValidate } from './core/state.js?v=20261229-u5';
+import { isAssetStudioV1, importFromAssetStudio } from './core/adapter.js?v=20261229-u5';
 import {
   setRemoteProviderConfig,
   clearRemoteProviderConfig,
   getProviderConfigSummary,
   getAllProviderStatuses
-} from './core/providers.js';
-import { runGame } from './runtime/game.js';
-import { pixelTemplate } from './core/geometry.js';
-import { startTour } from './core/tour.js';
-import { trackLabVisit } from './konami.js'; // 大彩蛋 B：Konami 密技（import 即初始化）
-import { mountFunEgg } from './fun-eggs-game.js'; // 每 lab 惡趣味小彩蛋
+} from './core/providers.js?v=20261229-u5';
+import { runGame } from './runtime/game.js?v=20261229-u5';
+import { pixelTemplate } from './core/geometry.js?v=20261229-u5';
+import { startTour } from './core/tour.js?v=20261229-u5';
+import { trackLabVisit } from './konami.js?v=20261229-u5'; // 大彩蛋 B：Konami 密技（import 即初始化）
+import { mountFunEgg } from './fun-eggs-game.js?v=20261229-u5'; // 每 lab 惡趣味小彩蛋
 
-import { renderCharacter } from './labs/01-character.js';
-import { renderRigging } from './labs/02-rigging.js';
-import { renderMotion } from './labs/03-motion.js';
-import { renderEquipment } from './labs/04-equipment.js';
-import { renderWorld } from './labs/05-world.js';
-import { renderPhysics } from './labs/06-physics.js';
-import { renderNpc } from './labs/07-npc.js';
-import { renderVfx } from './labs/08-vfx.js';
-import { renderAudio } from './labs/09-audio.js';
-import { renderMesh } from './labs/10-mesh.js';
-import { renderMocap } from './labs/11-mocap.js';
-import { renderComposer } from './labs/12-composer.js';
-import { renderSimReady } from './labs/13-simready.js';
+import { renderCharacter } from './labs/01-character.js?v=20261229-u5';
+import { renderRigging } from './labs/02-rigging.js?v=20261229-u5';
+import { renderMotion } from './labs/03-motion.js?v=20261229-u5';
+import { renderEquipment } from './labs/04-equipment.js?v=20261229-u5';
+import { renderWorld } from './labs/05-world.js?v=20261229-u5';
+import { renderPhysics } from './labs/06-physics.js?v=20261229-u5';
+import { renderNpc } from './labs/07-npc.js?v=20261229-u5';
+import { renderVfx } from './labs/08-vfx.js?v=20261229-u5';
+import { renderAudio } from './labs/09-audio.js?v=20261229-u5';
+import { renderMesh } from './labs/10-mesh.js?v=20261229-u5';
+import { renderMocap } from './labs/11-mocap.js?v=20261229-u5';
+import { renderComposer } from './labs/12-composer.js?v=20261229-u5';
+import { renderSimReady } from './labs/13-simready.js?v=20261229-u5';
 
 const RENDERERS = [
   renderCharacter,

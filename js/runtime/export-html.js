@@ -1,7 +1,7 @@
-import { esc, dl } from '../core/utils.js';
-import { createAudioPlayer, renderSamples, sampleWave } from '../core/audio-synth.js';
-import { interpol, drawGear, detectArmorTheme, pose } from '../core/geometry.js';
-import { runGame } from './game.js';
+import { esc, dl } from '../core/utils.js?v=20261229-u5';
+import { createAudioPlayer, renderSamples, sampleWave } from '../core/audio-synth.js?v=20261229-u5';
+import { interpol, drawGear, detectArmorTheme, pose } from '../core/geometry.js?v=20261229-u5';
+import { runGame } from './game.js?v=20261229-u5';
 
 /**
  * Exports a fully self-contained playable HTML game using the exact same

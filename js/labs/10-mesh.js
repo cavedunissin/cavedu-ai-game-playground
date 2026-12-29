@@ -1,12 +1,12 @@
-import { $, esc, on, dl, slider, bindRange, base, point, setupHiDPI } from '../core/utils.js';
-import { geometry, encodeGLB } from '../core/geometry.js';
-import { gnmHeadFit } from '../core/providers.js';
+import { $, esc, on, dl, slider, bindRange, base, point, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { geometry, encodeGLB } from '../core/geometry.js?v=20261229-u5';
+import { gnmHeadFit } from '../core/providers.js?v=20261229-u5';
 import {
   BLENDSHAPE_META,
   createProceduralHeadPack,
   validateBlendshapePack,
   evaluateBlendshapes
-} from '../core/blendshapes.js';
+} from '../core/blendshapes.js?v=20261229-u5';
 
 export function renderMesh(ctx) {
   const { state, persist, status, controls, startLoop } = ctx;

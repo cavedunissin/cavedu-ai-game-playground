@@ -1,5 +1,5 @@
-import { W, H, TILE_SIZE, MAP_OFFSET_Y, tileColors, weapons } from './config.js';
-import { clamp } from './utils.js';
+import { W, H, TILE_SIZE, MAP_OFFSET_Y, tileColors, weapons } from './config.js?v=20261229-u5';
+import { clamp } from './utils.js?v=20261229-u5';
 
 export function resizePixels(pixels, targetSide = 32) {
   const srcSide = pixels && pixels.length === 1024 ? 32 : 16;

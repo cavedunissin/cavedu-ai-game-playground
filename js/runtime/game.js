@@ -10,8 +10,8 @@
  *  - Lab 08 real VFX particle emitter on game events
  *  - Lab 09 real Web Audio synthesized SFX on game events
  */
-import { createAudioPlayer } from '../core/audio-synth.js';
-import { interpol, pose } from '../core/geometry.js';
+import { createAudioPlayer } from '../core/audio-synth.js?v=20261229-u5';
+import { interpol, pose } from '../core/geometry.js?v=20261229-u5';
 
 export function runGame(c, project, notify = () => {}, options = {}) {
   const g = c.getContext('2d');

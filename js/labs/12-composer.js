@@ -1,8 +1,8 @@
-import { esc, on, dl } from '../core/utils.js';
-import { exportManifest } from '../core/assets.js';
-import { getProviderConfigSummary } from '../core/providers.js';
-import { exportStandaloneGame } from '../runtime/export-html.js';
-import { gameKeysHtml, bindGameKeys } from './06-physics.js';
+import { esc, on, dl } from '../core/utils.js?v=20261229-u5';
+import { exportManifest } from '../core/assets.js?v=20261229-u5';
+import { getProviderConfigSummary } from '../core/providers.js?v=20261229-u5';
+import { exportStandaloneGame } from '../runtime/export-html.js?v=20261229-u5';
+import { gameKeysHtml, bindGameKeys } from './06-physics.js?v=20261229-u5';
 
 export function renderComposer(ctx) {
   const { state, persist, status, controls, mountGame, getGame, saveProject } = ctx;

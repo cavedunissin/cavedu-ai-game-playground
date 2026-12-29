@@ -1,4 +1,4 @@
-import { $, on, dl, png, slider, bindRange, base, clamp, point, setupHiDPI } from '../core/utils.js';
+import { $, on, dl, png, slider, bindRange, base, clamp, point, setupHiDPI } from '../core/utils.js?v=20261229-u5';
 
 export function renderVfx(ctx) {
   const { state, persist, status, controls, startLoop } = ctx;

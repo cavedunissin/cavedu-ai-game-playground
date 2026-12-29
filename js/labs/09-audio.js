@@ -1,5 +1,5 @@
-import { $, on, dl, slider, bindRange, base, setupHiDPI } from '../core/utils.js';
-import { sampleWave, renderSamples, encodeWAV, createAudioPlayer } from '../core/audio-synth.js';
+import { $, on, dl, slider, bindRange, base, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { sampleWave, renderSamples, encodeWAV, createAudioPlayer } from '../core/audio-synth.js?v=20261229-u5';
 
 export function renderAudio(ctx) {
   const { state, persist, status, controls, setLab, setCleanup } = ctx;

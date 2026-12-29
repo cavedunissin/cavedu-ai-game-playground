@@ -1,6 +1,6 @@
-import { $, on, dl, slider, bindRange, base, clamp, setupHiDPI } from '../core/utils.js';
-import { weapons } from '../core/config.js';
-import { pose } from '../core/geometry.js';
+import { $, on, dl, slider, bindRange, base, clamp, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { weapons } from '../core/config.js?v=20261229-u5';
+import { pose } from '../core/geometry.js?v=20261229-u5';
 
 // 與 Lab 12 runtime（js/runtime/game.js）同一組數值：
 // 投射物以 speed px/s 飛行、存續 life 秒後消失，敵人 HP 50、每發扣 power。

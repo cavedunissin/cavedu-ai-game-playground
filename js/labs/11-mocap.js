@@ -1,5 +1,5 @@
-import { $, on, dl, base, clamp, point, setupHiDPI } from '../core/utils.js';
-import { pose } from '../core/geometry.js';
+import { $, on, dl, base, clamp, point, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { pose } from '../core/geometry.js?v=20261229-u5';
 
 export function renderMocap(ctx) {
   const { state, persist, status, controls, startLoop, setCleanup } = ctx;

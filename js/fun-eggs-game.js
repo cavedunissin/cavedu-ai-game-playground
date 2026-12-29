@@ -1,4 +1,4 @@
-import { pixelTemplate } from './core/geometry.js';
+import { pixelTemplate } from './core/geometry.js?v=20261229-u5';
 
 /* CAVEDU AI Game per-lab mischievous easter eggs (daily batches).
    AI Game is a single-page app: app.js calls mountFunEgg(meta.id) on every

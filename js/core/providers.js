@@ -1,4 +1,4 @@
-import { clamp } from './utils.js';
+import { clamp } from './utils.js?v=20261229-u5';
 
 /**
  * AI Provider Abstraction (v0.3 P1)

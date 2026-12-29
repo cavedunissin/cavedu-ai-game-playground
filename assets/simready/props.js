@@ -1,6 +1,6 @@
 // 把 sr.py 做好的一套素材放進 three.js（r150 以後）：一套只畫一次、附碰撞體、附授權文字
 //
-//   import { loadKit, place, Colliders, credits } from './props.js'
+//   import { loadKit, place, Colliders, credits } from './props.js?v=20261229-u5'
 //   const market = await loadKit('kits/market/')
 //   const { group, solids } = place([market], [
 //     { n: 'crate_plastic', x: 0, y: 0, z: 0, ry: 0.2, tint: [0.2, 0.4, 1] },

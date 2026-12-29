@@ -1,4 +1,4 @@
-import { esc } from './utils.js';
+import { esc } from './utils.js?v=20261229-u5';
 
 /**
  * Real interactive "One-Click Full Workflow" Auto-Tour (js/core/tour.js)

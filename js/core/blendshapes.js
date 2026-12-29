@@ -1,4 +1,4 @@
-import { clamp } from './utils.js';
+import { clamp } from './utils.js?v=20261229-u5';
 
 export const BLENDSHAPE_FORMAT = 'cavedu-blendshape-pack-v1';
 

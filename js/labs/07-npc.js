@@ -1,7 +1,7 @@
-import { $, esc, on, base, setupHiDPI } from '../core/utils.js';
-import { pose } from '../core/geometry.js';
-import { defaults } from '../core/state.js';
-import { npcRespond } from '../core/providers.js';
+import { $, esc, on, base, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { pose } from '../core/geometry.js?v=20261229-u5';
+import { defaults } from '../core/state.js?v=20261229-u5';
+import { npcRespond } from '../core/providers.js?v=20261229-u5';
 
 export function renderNpc(ctx) {
   const { state, persist, controls, setLab } = ctx;

@@ -1,9 +1,9 @@
-import { $, esc, on, dl, slider, bindRange, base, setupHiDPI } from '../core/utils.js';
-import { jointNames } from '../core/config.js';
-import { pose, interpol } from '../core/geometry.js';
-import { defaults } from '../core/state.js';
-import { exportMotionToAssetStudioClip } from '../core/adapter.js';
-import { generateMotion } from '../core/providers.js';
+import { $, esc, on, dl, slider, bindRange, base, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { jointNames } from '../core/config.js?v=20261229-u5';
+import { pose, interpol } from '../core/geometry.js?v=20261229-u5';
+import { defaults } from '../core/state.js?v=20261229-u5';
+import { exportMotionToAssetStudioClip } from '../core/adapter.js?v=20261229-u5';
+import { generateMotion } from '../core/providers.js?v=20261229-u5';
 
 export function renderMotion(ctx) {
   const { state, persist, status, controls, startLoop } = ctx;

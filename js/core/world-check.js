@@ -1,4 +1,4 @@
-import { W, H, TILE_SIZE } from './config.js';
+import { W, H, TILE_SIZE } from './config.js?v=20261229-u5';
 
 /**
  * Flood fill (paint bucket) on a 20x12 tilemap array.

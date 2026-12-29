@@ -1,8 +1,8 @@
-import { $, on, dl, slider, bindRange, base, setupHiDPI } from '../core/utils.js';
-import { jointNames } from '../core/config.js';
-import { pose } from '../core/geometry.js';
-import { importFromAssetStudio, isAssetStudioV1 } from '../core/adapter.js';
-import { registerAsset, putAssetBlob } from '../core/assets.js';
+import { $, on, dl, slider, bindRange, base, setupHiDPI } from '../core/utils.js?v=20261229-u5';
+import { jointNames } from '../core/config.js?v=20261229-u5';
+import { pose } from '../core/geometry.js?v=20261229-u5';
+import { importFromAssetStudio, isAssetStudioV1 } from '../core/adapter.js?v=20261229-u5';
+import { registerAsset, putAssetBlob } from '../core/assets.js?v=20261229-u5';
 
 export function renderRigging(ctx) {
   const { state, persist, status, controls, setLab, setCleanup } = ctx;
