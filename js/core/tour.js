@@ -5,6 +5,10 @@ import { esc } from './utils.js?v=20261229-u5';
  * - Drives the actual live Labs via setLab() + real UI actions — zero fake videos.
  * - Snapshots user's state BEFORE starting so a single click on「↩ 還原原本作品」
  *   restores 100% of their original pixels, portrait, rig, frames, and map.
+ * - Escape /「結束並還原」also restore the snapshot in full; the snapshot is
+ *   only discarded when the user explicitly picks「留下示範開玩」on the last
+ *   step. If the snapshot cannot be taken, the tour does not start at all,
+ *   so demo steps can never overwrite the student's work unrecoverably.
  * - Avoids double setLab() flicker via beforeMount().
  */
 export const TOUR_STEPS = [
@@ -136,21 +140,35 @@ function ensureBar() {
   return bar;
 }
 
-function restoreSnapshot() {
-  if (!snapshotJson || !currentCtx) return;
-  try {
-    const prev = JSON.parse(snapshotJson);
-    Object.keys(currentCtx.state).forEach((k) => delete currentCtx.state[k]);
-    Object.assign(currentCtx.state, prev);
-    currentCtx.persist();
-    const targetLab = currentCtx.getCurrentLab ? currentCtx.getCurrentLab() : 0;
+export function hasTourSnapshot() {
+  return snapshotJson !== null;
+}
+
+export function restoreSnapshot() {
+  if (!snapshotJson || !currentCtx) {
     stopTour();
-    currentCtx.setLab(targetLab);
-    const st = document.getElementById('status');
-    if (st) st.textContent = '已完整還原導覽前的角色與專案設定！';
-  } catch {
-    stopTour();
+    return false;
   }
+  let prev;
+  try {
+    prev = JSON.parse(snapshotJson);
+  } catch {
+    // Snapshot unreadable: stop the tour but never touch the live state,
+    // and keep the snapshot instead of nulling it mid-tour.
+    stopTour();
+    return false;
+  }
+  Object.keys(currentCtx.state).forEach((k) => delete currentCtx.state[k]);
+  Object.assign(currentCtx.state, prev);
+  // Original work is back in place; only now may the snapshot be released.
+  snapshotJson = null;
+  try { currentCtx.persist(); } catch {}
+  const targetLab = currentCtx.getCurrentLab ? currentCtx.getCurrentLab() : 0;
+  stopTour();
+  currentCtx.setLab(targetLab);
+  const st = document.getElementById('status');
+  if (st) st.textContent = '已完整還原導覽前的角色與專案設定！';
+  return true;
 }
 
 function renderBar() {
@@ -173,7 +191,7 @@ function renderBar() {
           : `<button type="button" id="tourPause">${paused ? '繼續' : '暫停'}</button>`}
         <button type="button" id="tourNext" ${isLast ? 'disabled' : ''} aria-label="下一步">▶</button>
         ${snapshotJson ? '<button type="button" id="tourRestore" title="還原導覽前畫好的角色與設定">↩ 還原原作品</button>' : ''}
-        <button type="button" id="tourClose" class="${isLast ? 'primary' : ''}">${isLast ? '留下示範開玩' : '結束'}</button>
+        <button type="button" id="tourClose" class="${isLast ? 'primary' : ''}">${isLast ? '留下示範開玩' : '結束並還原'}</button>
       </div>
     </div>
   `;
@@ -188,8 +206,15 @@ function renderBar() {
     renderBar();
   });
   el.querySelector('#tourClose')?.addEventListener('click', () => {
-    snapshotJson = null;
-    stopTour();
+    if (isLast) {
+      // Explicit choice on the final step: keep the demo, drop the snapshot.
+      snapshotJson = null;
+      try { currentCtx.persist(); } catch {}
+      stopTour();
+    } else {
+      // 「結束並還原」must bring the student's original work back.
+      restoreSnapshot();
+    }
   });
 }
 
@@ -226,20 +251,32 @@ function go(index) {
 function onKeyDown(e) {
   if (!active) return;
   if (e.key === 'Escape') {
-    snapshotJson = null;
-    stopTour();
+    // Escape ends the tour AND restores the pre-tour work in full.
+    restoreSnapshot();
   }
 }
 
 export function startTour(ctx) {
   if (!active) {
-    try { snapshotJson = JSON.stringify(ctx.state); } catch { snapshotJson = null; }
+    // Full pre-tour snapshot (pixels, image, rig, frames, maps, …).
+    // If it cannot be taken, refuse to start: demo steps mutate state,
+    // and without a snapshot that would overwrite the student's work.
+    let snap = null;
+    try {
+      snap = JSON.stringify(ctx.state);
+      const parsed = JSON.parse(snap);
+      if (!parsed || !Array.isArray(parsed.pixels) || !('image' in parsed)) snap = null;
+    } catch { snap = null; }
+    if (!snap) return false;
+    snapshotJson = snap;
   }
+  // Re-entering while active keeps the original snapshot untouched.
   currentCtx = ctx;
   active = true;
   paused = false;
   window.addEventListener('keydown', onKeyDown);
   go(0);
+  return true;
 }
 
 export function stopTour() {

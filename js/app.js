@@ -10,7 +10,7 @@ import {
 } from './core/providers.js?v=20261229-u5';
 import { runGame } from './runtime/game.js?v=20261229-u5';
 import { pixelTemplate } from './core/geometry.js?v=20261229-u5';
-import { startTour } from './core/tour.js?v=20261229-u5';
+import { startTour } from './core/tour.js?v=20261230-u6';
 import { trackLabVisit } from './konami.js?v=20261229-u5'; // 大彩蛋 B：Konami 密技（import 即初始化）
 import { mountFunEgg } from './fun-eggs-game.js?v=20261229-u5'; // 每 lab 惡趣味小彩蛋
 
