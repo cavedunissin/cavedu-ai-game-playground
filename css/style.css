@@ -606,7 +606,7 @@ video { max-width: 100%; width: 100%; border-radius: 6px; }
   #work .game-fun-egg-btn { padding: 2px 9px; font-size: 11px; }
   .panelhead { padding: 4px 12px; }
   .status { min-height: 24px; padding: 4px 12px; }
-  .stage canvas { width: min(100%, 760px, calc((100dvh - 500px) * 1.6)); }
+  .stage canvas { width: min(100%, 760px, max(280px, calc((100dvh - 500px) * 1.6))); min-height: 160px; }
   .controls { gap: 5px; padding: 8px 10px; }
   .controls h3 { font-size: 13px; margin: 0; }
   .controls button, .controls select,

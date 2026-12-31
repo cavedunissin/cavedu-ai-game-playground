@@ -1,4 +1,5 @@
 import { esc } from './utils.js?v=20261229-u5';
+import { setDemoMode } from './state.js?v=20261229-u5';
 
 /**
  * Real interactive "One-Click Full Workflow" Auto-Tour (js/core/tour.js)
@@ -162,6 +163,7 @@ export function restoreSnapshot() {
   Object.assign(currentCtx.state, prev);
   // Original work is back in place; only now may the snapshot be released.
   snapshotJson = null;
+  setDemoMode(false);
   try { currentCtx.persist(); } catch {}
   const targetLab = currentCtx.getCurrentLab ? currentCtx.getCurrentLab() : 0;
   stopTour();
@@ -274,6 +276,7 @@ export function startTour(ctx) {
   currentCtx = ctx;
   active = true;
   paused = false;
+  setDemoMode(true);
   window.addEventListener('keydown', onKeyDown);
   go(0);
   return true;
@@ -282,6 +285,7 @@ export function startTour(ctx) {
 export function stopTour() {
   active = false;
   paused = false;
+  setDemoMode(false);
   clearTimeout(timer);
   timer = null;
   window.removeEventListener('keydown', onKeyDown);

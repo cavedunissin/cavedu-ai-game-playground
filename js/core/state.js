@@ -170,7 +170,16 @@ export function loadInitialState() {
   return defaults();
 }
 
+let demoMode = false;
+export function setDemoMode(flag) {
+  demoMode = Boolean(flag);
+}
+export function isDemoMode() {
+  return demoMode;
+}
+
 export function saveState(state) {
+  if (demoMode) return true;
   if (typeof localStorage === 'undefined') return true;
   try {
     // Keep localStorage lean: omit large inline images if already stored in IndexedDB?
