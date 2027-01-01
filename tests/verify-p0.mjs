@@ -133,6 +133,29 @@ test('World Builder floodFill and reachability validator catch blocked/invalid m
   assert.equal(resBlocked.ok, false);
   assert.ok(resBlocked.errors.some((e) => e.includes('起點')));
 
+  // Jump arc must clear solid tiles: portal/coin behind a wall the player
+  // cannot jump over (default max jump 68px) must NOT be reported reachable.
+  const wallMap = (topRow) => {
+    const m = Array(W * H).fill(0);
+    for (let x = 0; x < W; x++) { m[10 * W + x] = 1; m[11 * W + x] = 1; }
+    for (let y = topRow; y < 10; y++) m[y * W + 6] = 1;
+    m[9 * W + 10] = 3; // portal behind the wall
+    m[9 * W + 12] = 2; // coin behind the wall
+    return m;
+  };
+  const phys = { gravity: 850, jump: 340, speed: 145 };
+  for (const topRow of [0, 7]) { // full-height wall; 3-high wall (needs 96px > 68px)
+    const r = validateWorldMap(wallMap(topRow), phys, 0);
+    assert.equal(r.ok, false, `wall from row ${topRow} must block: ${JSON.stringify(r)}`);
+    assert.equal(r.stats.reachablePortals, 0);
+    assert.equal(r.stats.reachableCoins, 0);
+  }
+  // Positive control: a 2-high wall (64px < 68px max jump) stays jumpable.
+  const jumpable = validateWorldMap(wallMap(8), phys, 0);
+  assert.equal(jumpable.ok, true, JSON.stringify(jumpable));
+  assert.equal(jumpable.stats.reachablePortals, 1);
+  assert.equal(jumpable.stats.reachableCoins, 1);
+
   // Flood fill replaces connected air region without mutating original
   const filled = floodFill(light, 0, 0, 2);
   assert.equal(light[0], 0);

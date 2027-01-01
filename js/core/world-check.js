@@ -28,6 +28,9 @@ export function floodFill(map, startX, startY, nextTile) {
  *  - At least 1 portal (tile 3) exists on the map
  *  - Reports star crystals (tile 2) and traps (tile 4)
  *  - Uses BFS with max horizontal/vertical jump reach derived from physics params
+ *  - Each jump candidate must also clear solid tiles along its parabolic arc
+ *    (same gravity/jump velocity as the runtime), so a portal behind a
+ *    full-height wall or above a solid platform is not reported reachable
  */
 export function validateWorldMap(map, physics = { gravity: 850, jump: 340, speed: 145 }, side = 0) {
   const warnings = [];
@@ -67,6 +70,25 @@ export function validateWorldMap(map, physics = { gravity: 850, jump: 340, speed
   const airTime = (2 * v) / g;
   const maxJumpTilesY = Math.max(1, Math.floor(maxJumpPx / TILE_SIZE));
   const maxJumpTilesX = Math.max(1, Math.floor((spd * airTime) / TILE_SIZE));
+
+  // A jump is only real if the parabolic arc itself clears solid tiles.
+  // Flight time T solves -v*T + 0.5*g*T^2 = dyPx (descending root, matching
+  // the runtime where vy starts at -jump); sample the tile-centre path.
+  const jumpArcClear = (cx, cy, nx, ny) => {
+    const dyPx = (ny - cy) * TILE_SIZE;
+    const disc = v * v + 2 * g * dyPx;
+    if (disc < 0) return false; // landing height above max jump height
+    const flight = (v + Math.sqrt(disc)) / g;
+    const steps = 24;
+    for (let i = 1; i < steps; i++) {
+      const s = i / steps;
+      const t = s * flight;
+      const xPx = (cx + 0.5 + (nx - cx) * s) * TILE_SIZE;
+      const yPx = (cy + 0.5) * TILE_SIZE - v * t + 0.5 * g * t * t;
+      if (isSolid(Math.floor(xPx / TILE_SIZE), Math.floor(yPx / TILE_SIZE))) return false;
+    }
+    return true;
+  };
 
   // Standable positions: non-solid tile with solid tile below
   const visited = new Set();
@@ -110,12 +132,16 @@ export function validateWorldMap(map, physics = { gravity: 850, jump: 340, speed
         const nx = cx + dx;
         const ny = cy + dy;
         if (nx < 0 || nx >= W || ny < 0 || ny >= H || isSolid(nx, ny)) continue;
-        if (isSolid(nx, ny + 1) && !visited.has(key(nx, ny))) {
+        const standable = isSolid(nx, ny + 1) && !visited.has(key(nx, ny));
+        const coin = map[ny * W + nx] === 2;
+        if (!standable && !coin) continue;
+        if (!jumpArcClear(cx, cy, nx, ny)) continue;
+        if (standable) {
           visited.add(key(nx, ny));
           queue.push([nx, ny]);
         }
         // Coins floating directly within jump envelope
-        if (map[ny * W + nx] === 2) reachableTiles.add(key(nx, ny));
+        if (coin) reachableTiles.add(key(nx, ny));
       }
     }
   }
